@@ -7,7 +7,7 @@
              x:Class="PQLauncher.ModManager">
 	<StackPanel>
 		<StackPanel Name="ManagerPanel" IsVisible="True">
-			<DataGrid IsReadOnly="True" Name="ModGrid" Height="200" AutoGenerateColumns="True" SelectionChanged="DataGrid_SelectionChanged"/>
+			<TableView Name="ModGrid" Height="200" SelectionChanged="DataGrid_SelectionChanged"/>
 			<StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
 				<Button Margin="0,0,10,0" Name="OpenDirectoryBtn" Click="OpenDirectory_Click">Open Directory</Button>
 				<Button Margin="0,0,10,0" Name="RemoveMod" Click="RemoveMod_Click">Remove Mod</Button>

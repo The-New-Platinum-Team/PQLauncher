@@ -78,7 +78,9 @@ namespace PQLauncher.JsonTemplates
             try
             {
                 config = JsonConvert.DeserializeObject<ModConfig>(json);
-                mods.Add(config.name, config);
+                lock (mods) {
+                    mods.Add(config.name, config);
+                }
                 Settings.AddModification(config, address);
 
                 return config;

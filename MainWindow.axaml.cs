@@ -80,8 +80,8 @@ namespace PQLauncher
                             {
                                 // Send them to main site: marbleblast.com
                                 await TopLevel.GetTopLevel(this).Launcher.LaunchUriAsync(new Uri("https://marbleblast.com/index.php/games/pq/category/10-pq"));
-                            }, true);
-                            dlg.AddActionButton("Later", _ => { }, true);
+                            }, true, []);
+                            dlg.AddActionButton("Later", _ => { }, true, []);
 
                             dlg.TryShow();
                         });
@@ -402,8 +402,8 @@ namespace PQLauncher
                             dlg.SetType(Avalonia.Controls.Notifications.NotificationType.Error);
                             dlg.SetCanDismissWithBackgroundClick(true);
                             dlg.SetContent("Failed to update the game. Launch the game anyway?");
-                            dlg.AddActionButton("Launch", _ => { LaunchGame(true); }, true);
-                            dlg.AddActionButton("Close", _ => { }, true);
+                            dlg.AddActionButton("Launch", _ => { LaunchGame(true); }, true, []);
+                            dlg.AddActionButton("Close", _ => { }, true, []);
 
                             dlg.TryShow();
                         }

@@ -3,14 +3,14 @@
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
 		xmlns:sukiUi="clr-namespace:SukiUI.Controls;assembly=SukiUI"
+		xmlns:suki="clr-namespace:SukiUI.Theme;assembly=SukiUI"
 		xmlns:local="clr-namespace:PQLauncher;assembly=PQLauncher"
         mc:Ignorable="d" d:DesignWidth="600" d:DesignHeight="460" Width="600" Height="460" MinWidth="600" MaxWidth="600" MinHeight="420" MaxHeight="460"
         x:Class="PQLauncher.MainWindow"
         Title="Marble Blast Launcher" 
 		Name="MainWnd"
 		CanMaximize="False"
-		SystemDecorations="BorderOnly"
-		ExtendClientAreaChromeHints="NoChrome"
+		WindowDecorations="BorderOnly"
 		ExtendClientAreaTitleBarHeightHint="-1"
 		ExtendClientAreaToDecorationsHint="False"
 		>
@@ -23,7 +23,7 @@
 	</Window.Resources>
 
 	<StackPanel>
-		<ComboBox Margin="20,10,20,0" HorizontalAlignment="Stretch" Name="ModSelector" SelectedIndex="0" SelectionChanged="ComboBox_SelectionChanged_1">
+		<ComboBox Margin="20,10,20,0" HorizontalAlignment="Stretch" Name="ModSelector" SelectedIndex="0" SelectionChanged="ComboBox_SelectionChanged_1" suki:SukiAnimation.Profile="Lite" >
 			<ComboBoxItem>PlatinumQuest Launcher</ComboBoxItem>
 		</ComboBox>
 		<TabControl Margin="20,0,20,0">
