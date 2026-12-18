@@ -36,6 +36,7 @@ namespace PQLauncher
             // Setup AppBuilder with extensions
             AppBuilder appBuilder = AppBuilder.Configure<App>()
                                     .WithInterFont()
+                                    .WithDeveloperTools()
                                     .LogToTrace();
             try
             {

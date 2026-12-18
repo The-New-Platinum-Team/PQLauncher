@@ -1,8 +1,12 @@
-﻿using Newtonsoft.Json;
+﻿using Avalonia.Media.Imaging;
+using Avalonia.Platform;
+using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
+using System.Net.Http;
 using System.Text;
 using System.Threading.Tasks;
 
@@ -14,6 +18,7 @@ namespace PQLauncher.JsonTemplates
         public String gamename;
         public String shortname;
         public Uri image;
+        public Uri background;
         [JsonConverter(typeof(DownloadedPlatformSpecificConverter<JObject>))]
         public DownloadedField<JObject> prunelist;
         [JsonConverter(typeof(DownloadedPlatformSpecificConverter<IDictionary<String, Uri>>))]
@@ -53,6 +58,11 @@ namespace PQLauncher.JsonTemplates
 
         public IDictionary<String, ModPackage> modPackages;
 
+        [JsonIgnore]
+        private Bitmap downloadedImage = null;
+        [JsonIgnore]
+        private Bitmap downloadedBackground = null;
+
         /// <summary>
         /// Download all the DownloadedField config options (task)
         /// </summary>
@@ -75,6 +85,57 @@ namespace PQLauncher.JsonTemplates
 
             modPackages = new Dictionary<String, ModPackage>();
             return FindPackages(listing.value, "");
+        }
+
+        async public Task<Bitmap> DownloadImage()
+        {
+            if (downloadedImage != null)
+                return downloadedImage;
+            var httpClient = new HttpClient();
+            var resp = await httpClient.GetAsync(image);
+            if (resp.StatusCode == System.Net.HttpStatusCode.OK)
+            {
+                var data = await resp.Content.ReadAsByteArrayAsync();
+                using var ms = new MemoryStream(data);
+                return (downloadedImage = new Bitmap(ms));
+            } 
+            else
+            {
+                return (downloadedImage = new WriteableBitmap(new Avalonia.PixelSize(200, 200), new Avalonia.Vector(96, 96), PixelFormat.Bgra8888, AlphaFormat.Premul));
+            }
+        }
+
+        async public Task<Bitmap> DownloadBackground()
+        {
+            if (downloadedBackground != null)
+                return downloadedBackground;
+            if (background == null)
+                return (downloadedBackground = new WriteableBitmap(new Avalonia.PixelSize(200, 200), new Avalonia.Vector(96, 96), PixelFormat.Bgra8888, AlphaFormat.Premul));
+
+            var httpClient = new HttpClient();
+            var resp = await httpClient.GetAsync(background);
+            if (resp.StatusCode == System.Net.HttpStatusCode.OK)
+            {
+                var data = await resp.Content.ReadAsByteArrayAsync();
+                using var ms = new MemoryStream(data);
+                return (downloadedBackground = new Bitmap(ms));
+            }
+            else
+            {
+                return (downloadedBackground = new WriteableBitmap(new Avalonia.PixelSize(200, 200), new Avalonia.Vector(96, 96), PixelFormat.Bgra8888, AlphaFormat.Premul));
+            }
+        }
+
+        public bool IsInstalled
+        {
+            get
+            {
+                var gamePath = Settings.InstallationPaths[name];
+                var executablePath = launchpath.TrimStart('/');
+
+                var fullPath = Path.Join(gamePath, executablePath);
+                return File.Exists(fullPath);
+            }
         }
 
         bool FindPackages(JObject root, string path = "")

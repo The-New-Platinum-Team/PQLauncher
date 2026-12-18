@@ -1,0 +1,38 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:controlsanimation="using:SukiUI.ControlsAnimation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:sukiUi="clr-namespace:SukiUI.Controls;assembly=SukiUI"
+             xmlns:suki="clr-namespace:SukiUI.Theme;assembly=SukiUI"
+             mc:Ignorable="d" d:DesignWidth="216" d:DesignHeight="56"
+             x:Class="PQLauncher.ModButton">
+  <UserControl.Styles>
+    <Style Selector="Button">
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Background" Value="#E3E5EA" />
+    </Style>
+  </UserControl.Styles>
+  <Button
+      VerticalContentAlignment="Center" 
+      HorizontalContentAlignment="Left"
+      suki:SukiAnimation.Profile="Lite"
+      Click="Button_Click"
+      Name="ActionButton"
+      RenderOptions.BitmapInterpolationMode="HighQuality"
+   >
+      <StackPanel Orientation="Horizontal" Spacing="12" Margin="-14,0,0,0">
+          <Border Background="#10000000"
+                CornerRadius="8">
+              <sukiUi:BusyArea Width="36" Height="36" Background="#DCDFE5" IsBusy="True" Name="ImageBusy">
+                  <Image Stretch="Fill" Name="ModImage"></Image>
+              </sukiUi:BusyArea>
+          </Border>
+          <TextBlock Name="ModName" VerticalAlignment="Center" FontWeight="Bold">
+              PlatinumQuest
+              <LineBreak/>
+              <Span FontWeight="Normal">Installed</Span>
+          </TextBlock>
+      </StackPanel>
+  </Button>
+</UserControl>

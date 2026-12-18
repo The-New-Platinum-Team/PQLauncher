@@ -1,10 +1,13 @@
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Templates;
+using Avalonia.Data;
 using Avalonia.Markup.Xaml;
 using Avalonia.Threading;
 using PQLauncher.JsonTemplates;
 using SukiUI.Dialogs;
 using System;
+using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using System.Threading.Tasks;
 
@@ -30,7 +33,27 @@ public partial class ModManager : UserControl
         dialogManager = dlgManager;
         this.launcherConfig = launcherConfig;
 
-        ModGrid.ItemsSource = Settings.InstalledMods.Select(x => new ModManagerEntry { ID = x.Key, Name = launcherConfig.mods[x.Key].title, URL = x.Value });
+        ModGrid.ItemsSource = Settings.InstalledMods.Select(x => new ModManagerEntry { ID = x.Key, Name = launcherConfig.mods[x.Key].title, URL = x.Value }).ToList();
+        ModGrid.Columns.Add(new TableViewColumn
+        {
+            Header = "ID",
+            CellTemplate = new FuncDataTemplate<ModManagerEntry>((entry, _) =>
+                new TextBlock { Text = entry?.ID?.ToString() })
+        });
+
+        ModGrid.Columns.Add(new TableViewColumn
+        {
+            Header = "Name",
+            CellTemplate = new FuncDataTemplate<ModManagerEntry>((entry, _) =>
+                new TextBlock { Text = entry?.Name })
+        });
+
+        ModGrid.Columns.Add(new TableViewColumn
+        {
+            Header = "URL",
+            CellTemplate = new FuncDataTemplate<ModManagerEntry>((entry, _) =>
+                new TextBlock { Text = entry?.URL?.ToString() })
+        });
         RemoveMod.IsEnabled = false;
         OpenDirectoryBtn.IsEnabled = false;
     }
@@ -58,7 +81,7 @@ public partial class ModManager : UserControl
             Settings.InstallationPaths.Remove(modID);
             launcherConfig.mods.Remove(modID);
             Settings.Save();
-            ModGrid.ItemsSource = Settings.InstalledMods.Select(x => new { ID = x.Key, Name = launcherConfig.mods[x.Key].title, URL = x.Value });
+            ModGrid.ItemsSource = Settings.InstalledMods.Select(x => new { ID = x.Key, Name = launcherConfig.mods[x.Key].title, URL = x.Value }).ToList();
             RefreshMods?.Invoke(this, EventArgs.Empty);
         }
     }
@@ -83,7 +106,7 @@ public partial class ModManager : UserControl
                 await launcherConfig.DownloadMod(configUrl);
                 OnMainThread(() =>
                 {
-                    ModGrid.ItemsSource = Settings.InstalledMods.Select(x => new { ID = x.Key, Name = launcherConfig.mods[x.Key].title, URL = x.Value });
+                    ModGrid.ItemsSource = Settings.InstalledMods.Select(x => new { ID = x.Key, Name = launcherConfig.mods[x.Key].title, URL = x.Value }).ToList();
                     RefreshMods?.Invoke(this, EventArgs.Empty);
                 });
             });

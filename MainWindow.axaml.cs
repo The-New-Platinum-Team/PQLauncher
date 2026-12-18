@@ -1,5 +1,6 @@
 using Avalonia.Controls;
 using Avalonia.Controls.Documents;
+using Avalonia.Media;
 using Avalonia.Media.TextFormatting;
 using Avalonia.Threading;
 using Newtonsoft.Json;
@@ -151,25 +152,32 @@ namespace PQLauncher
             else
                 defaultMod = launcherConfig.mods.First().Value;
 
-            ModSelector.Items.Clear();
-
-            // Add this to the mod selector
-            ModSelector.Items.Add(new ComboBoxItem() { Content = defaultMod.title, Tag = defaultMod.name });
-            ModSelector.SelectedIndex = 0;
+            // Add to modList
+            ModList.Children.Clear();
+            // Add default mod
+            var defaultBtn = new ModButton();
+            ModList.Children.Add(defaultBtn);
+            defaultBtn.OnModChanged += OnModChanged;
+            defaultBtn.SetModConfig(defaultMod);
 
             // Add the rest of the mods
             foreach (var mod in launcherConfig.mods)
             {
                 if (mod.Key != defaultMod.name)
                 {
-                    ModSelector.Items.Add(new ComboBoxItem() { Content = mod.Value.title, Tag = mod.Key });
+                    var modBtn = new ModButton();
+                    ModList.Children.Add(modBtn);
+                    modBtn.OnModChanged += OnModChanged;
+                    modBtn.SetModConfig(mod.Value);
                 }
             }
 
-            // Configure mods..
-            ModSelector.Items.Add(new ComboBoxItem() { Content = "Configure Mods...", Tag = "configure" });
-
             SettingsBusy.IsBusy = false;
+
+            currentMod = defaultMod.name;
+
+            // Focus the first mod
+            (ModList.Children.First() as ModButton)?.SetFocused(true);
 
             Task.Run(FetchHTTPEntries);
 
@@ -179,6 +187,18 @@ namespace PQLauncher
                 LaunchGame(false);
                 gameLaunchArgs = null;
             }
+        }
+
+        private void OnModChanged(ModButton sender, ModConfig obj)
+        {
+            currentMod = obj.name;
+            Task.Run(FetchHTTPEntries);
+            foreach (var ch in ModList.Children)
+            {
+                if (ch is ModButton mb)
+                    mb.SetFocused(false);
+            }
+            sender.SetFocused(true);
         }
 
         private void OnMainThread(Action action)
@@ -195,19 +215,47 @@ namespace PQLauncher
                 GameLocation.Content = "Game Location: " + Settings.InstallationPaths[currentMod];
             });
             var mod = launcherConfig.mods[currentMod];
-            if (!mod.news.ready) await mod.news.Download();
-            if (!mod.changelog.ready) await mod.changelog.Download();
+            var newsTask = LoadNewsAsync(mod);
+            var changelogTask = LoadChangelogAsync(mod);
+            var imagesTask = LoadImagesAsync(mod);
 
+            await Task.WhenAll(newsTask, changelogTask, imagesTask);
+        }
+
+        async Task LoadNewsAsync(ModConfig mod)
+        {
+            if (!mod.news.ready) await mod.news.Download();
             OnMainThread(() =>
             {
                 FormatHTML(NewsBlock, mod.news.value);
                 NewsBusy.IsBusy = false;
             });
+        }
 
+        async Task LoadChangelogAsync(ModConfig mod)
+        {
+            if (!mod.changelog.ready) await mod.changelog.Download();
             OnMainThread(() =>
             {
                 FormatHTML(UpdatesBlock, mod.changelog.value);
                 UpdatesBusy.IsBusy = false;
+            });
+        }
+
+        async Task LoadImagesAsync(ModConfig mod)
+        {
+            var imageTask = mod.DownloadImage();
+            var backdropTask = mod.DownloadBackground();
+            await Task.WhenAll(imageTask, backdropTask);
+
+            var image = imageTask.Result;
+            var backdrop = backdropTask.Result;
+
+            OnMainThread(() =>
+            {
+                GameTitle.Content = mod.gamename;
+                GameImage.Source = image;
+                GameBackdrop.Source = backdrop;
             });
         }
 
@@ -232,12 +280,12 @@ namespace PQLauncher
                 value = value.Replace("<br>", "\n");
                 if (element.Name == "h1")
                 {
-                    inlineCollection.Add(new Run(value) { FontSize = 24 });
+                    inlineCollection.Add(new Run(value) { FontSize = 24, FontWeight = FontWeight.Bold });
                     inlineCollection.Add(new LineBreak());
                 }
                 if (element.Name == "h2")
                 {
-                    inlineCollection.Add(new Run(value) { FontSize = 20 });
+                    inlineCollection.Add(new Run(value) { FontSize = 20, FontWeight = FontWeight.Bold });
                     inlineCollection.Add(new LineBreak());
                 }
                 if (element.Name == "p")
@@ -256,30 +304,17 @@ namespace PQLauncher
 
         }
 
-        private void ComboBox_SelectionChanged_1(object? sender, Avalonia.Controls.SelectionChangedEventArgs e)
+        private void AddMod_Click(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
         {
-            if (ModSelector != null && ModSelector.SelectedItem != null)
+            var modManager = new ModManager(DialogManager, launcherConfig);
+            modManager.RefreshMods += (object sender, EventArgs e) =>
             {
-                if ((string)((ComboBoxItem)ModSelector.SelectedItem).Tag == "configure")
-                {
-                    ModSelector.SelectedItem = ModSelector.Items.Where(x => ((string)((ComboBoxItem)x).Tag) == currentMod).FirstOrDefault();
+                PopulateEntries();
+            };
 
-                    var modManager = new ModManager(DialogManager, launcherConfig);
-                    modManager.RefreshMods += (object sender, EventArgs e) =>
-                    {
-                        PopulateEntries();
-                    };
-
-                    var dlg = DialogManager.CreateDialog();
-                    dlg.SetContent(modManager);
-                    dlg.TryShow();
-                }
-                else
-                {
-                    currentMod = (string)((ComboBoxItem)ModSelector.SelectedItem).Tag;
-                    Task.Run(FetchHTTPEntries);
-                }
-            }
+            var dlg = DialogManager.CreateDialog();
+            dlg.SetContent(modManager);
+            dlg.TryShow();
         }
 
         private void OpenGame_Click(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
@@ -296,31 +331,60 @@ namespace PQLauncher
 
         private void ChangeGameLocation_Click(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
         {
-            if (currentMod != null && currentMod != "") {
+            if (currentMod != null && currentMod != "")
+            {
                 Settings.InstallationPaths.TryGetValue(currentMod, out string path);
-                if (path != null)
+                if (path != null && path != "")
                 {
-                   Settings.InstallationPaths.TryGetValue(currentMod, out string existingPath);
-                   var startLoc = StorageProvider.TryGetFolderFromPathAsync(new Uri(existingPath));
-                   startLoc.Wait();
-                   var folderTask = StorageProvider.OpenFolderPickerAsync(new Avalonia.Platform.Storage.FolderPickerOpenOptions()
-                   {
-                       AllowMultiple = false,
-                       SuggestedStartLocation = startLoc.Result,
-                       Title = "Select the game folder",
-                   });
+                    Settings.InstallationPaths.TryGetValue(currentMod, out string existingPath);
+                    var startLoc = StorageProvider.TryGetFolderFromPathAsync(new Uri(existingPath));
+                    startLoc.Wait();
+                    var folderTask = StorageProvider.OpenFolderPickerAsync(new Avalonia.Platform.Storage.FolderPickerOpenOptions()
+                    {
+                        AllowMultiple = false,
+                        SuggestedStartLocation = startLoc.Result,
+                        Title = "Select the game folder",
+                    });
                     folderTask.ContinueWith((t) =>
                     {
                         var folder = t.Result;
                         if (folder.Count != 0)
                         {
-                            // Set the game folder
-                            var selectedFolder = folder.First().Path.ToString();
-                            selectedFolder = selectedFolder.Replace("file:///", "");
-                            Settings.InstallationPaths[currentMod] = selectedFolder;
-                            Settings.Save();
+                            OnMainThread(() =>
+                            {
+                                // Set the game folder
+                                var selectedFolder = folder.First().Path.ToString();
+                                selectedFolder = selectedFolder.Replace("file:///", "");
+                                Settings.InstallationPaths[currentMod] = selectedFolder;
+                                Settings.Save();
 
-                            GameLocation.Content = "Game Location: " + Settings.InstallationPaths[currentMod];
+                                GameLocation.Content = "Game Location: " + Settings.InstallationPaths[currentMod];
+                            });
+                        }
+                    });
+                }
+                else
+                {
+                    var folderTask = StorageProvider.OpenFolderPickerAsync(new Avalonia.Platform.Storage.FolderPickerOpenOptions()
+                    {
+                        AllowMultiple = false,
+                        Title = "Select the game folder",
+                    });
+                    folderTask.ContinueWith((t) =>
+                    {
+                        var folder = t.Result;
+                        if (folder.Count != 0)
+                        {
+                            OnMainThread(() =>
+                            {
+                                // Set the game folder
+                                var selectedFolder = folder.First().Path.ToString();
+                                selectedFolder = selectedFolder.Replace("file:///", "");
+                                Settings.InstallationPaths[currentMod] = selectedFolder;
+                                Settings.Save();
+
+                                GameLocation.Content = "Game Location: " + Settings.InstallationPaths[currentMod];
+                            });
                         }
                     });
                 }
@@ -390,7 +454,8 @@ namespace PQLauncher
                         ConsoleScroll.ScrollToEnd();
                     });
                 };
-                Task.Run(async () => {
+                Task.Run(async () =>
+                {
                     var res = await updater.Update(fullUpdate);
 
                     OnMainThread(() =>
@@ -513,6 +578,10 @@ namespace PQLauncher
                     }
                 });
             }
+        }
+
+        private void UninstallGame_Click(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
+        {
         }
     }
 }
