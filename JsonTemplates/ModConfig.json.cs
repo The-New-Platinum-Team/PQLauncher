@@ -69,13 +69,14 @@ namespace PQLauncher.JsonTemplates
         /// <returns></returns>
         async public Task<bool> DownloadConfig()
         {
+            var cacheDir = Path.Join(Platform.ConfigurationPath, "mod", name);
             bool[] results = await Task.WhenAll<bool>(
-                prunelist.Download(),
-                packages.Download(),
-                listing.Download(),
-                conversions.Download(),
-                migrations.Download(),
-                searches.Download()
+                prunelist.Download(cacheDir),
+                packages.Download(cacheDir),
+                listing.Download(cacheDir),
+                conversions.Download(cacheDir),
+                migrations.Download(cacheDir),
+                searches.Download(cacheDir)
             );
 
             if (results.Contains(false))
@@ -91,16 +92,41 @@ namespace PQLauncher.JsonTemplates
         {
             if (downloadedImage != null)
                 return downloadedImage;
+            if (image == null)
+                return (downloadedImage = new WriteableBitmap(new Avalonia.PixelSize(200, 200), new Avalonia.Vector(96, 96), PixelFormat.Bgra8888, AlphaFormat.Premul));
+            var savePath = Path.Join(Platform.ConfigurationPath, "mod", name, "icon");
+            Directory.CreateDirectory(Path.GetDirectoryName(savePath));
             var httpClient = new HttpClient();
-            var resp = await httpClient.GetAsync(image);
-            if (resp.StatusCode == System.Net.HttpStatusCode.OK)
+            try
             {
-                var data = await resp.Content.ReadAsByteArrayAsync();
-                using var ms = new MemoryStream(data);
-                return (downloadedImage = new Bitmap(ms));
-            } 
-            else
+                var resp = await httpClient.GetAsync(image);
+                if (resp.StatusCode == System.Net.HttpStatusCode.OK)
+                {
+                    var data = await resp.Content.ReadAsByteArrayAsync();
+                    // Save it!
+                    File.WriteAllBytes(savePath, data);
+                    using var ms = new MemoryStream(data);
+                    return (downloadedImage = new Bitmap(ms));
+                }
+                else
+                {
+                    // Try to see if we can load from saved disk cache
+                    if (File.Exists(savePath))
+                    {
+                        using var ms = new MemoryStream(File.ReadAllBytes(savePath));
+                        return (downloadedImage = new Bitmap(ms));
+                    }
+                    return (downloadedImage = new WriteableBitmap(new Avalonia.PixelSize(200, 200), new Avalonia.Vector(96, 96), PixelFormat.Bgra8888, AlphaFormat.Premul));
+                }
+            }
+            catch (Exception)
             {
+                // Try to see if we can load from saved disk cache
+                if (File.Exists(savePath))
+                {
+                    using var ms = new MemoryStream(File.ReadAllBytes(savePath));
+                    return (downloadedImage = new Bitmap(ms));
+                }
                 return (downloadedImage = new WriteableBitmap(new Avalonia.PixelSize(200, 200), new Avalonia.Vector(96, 96), PixelFormat.Bgra8888, AlphaFormat.Premul));
             }
         }
@@ -112,16 +138,28 @@ namespace PQLauncher.JsonTemplates
             if (background == null)
                 return (downloadedBackground = new WriteableBitmap(new Avalonia.PixelSize(200, 200), new Avalonia.Vector(96, 96), PixelFormat.Bgra8888, AlphaFormat.Premul));
 
+            var savePath = Path.Join(Platform.ConfigurationPath, "mod", name, "background");
+
+            Directory.CreateDirectory(Path.GetDirectoryName(savePath));
+
             var httpClient = new HttpClient();
             var resp = await httpClient.GetAsync(background);
             if (resp.StatusCode == System.Net.HttpStatusCode.OK)
             {
                 var data = await resp.Content.ReadAsByteArrayAsync();
+                // Save it!
+                File.WriteAllBytes(savePath, data);
                 using var ms = new MemoryStream(data);
                 return (downloadedBackground = new Bitmap(ms));
             }
             else
             {
+                // Try to see if we can load from saved disk cache
+                if (File.Exists(savePath))
+                {
+                    using var ms = new MemoryStream(File.ReadAllBytes(savePath));
+                    return (downloadedImage = new Bitmap(ms));
+                }
                 return (downloadedBackground = new WriteableBitmap(new Avalonia.PixelSize(200, 200), new Avalonia.Vector(96, 96), PixelFormat.Bgra8888, AlphaFormat.Premul));
             }
         }

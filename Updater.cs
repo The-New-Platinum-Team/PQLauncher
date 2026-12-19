@@ -91,7 +91,7 @@ namespace PQLauncher
 
             var cachedListingMD5 = Settings.ListingMD5.ContainsKey(game.name) ? Settings.ListingMD5[game.name] : "";
 
-            var listingPath = Path.Join(Platform.ConfigurationPath, "mod", game.listing.m_address.ToString().Replace("/", "_").Replace(":", ""), "listing.json");
+            var listingPath = Path.Join(Platform.ConfigurationPath, "mod", game.name, "listing.json");
             // Get the listing
             if (!game.listing.ready)
             {
@@ -111,12 +111,6 @@ namespace PQLauncher
                         return false;
                     }
                 }
-                else
-                {
-                    // Save the listing cache
-                    Directory.CreateDirectory(Path.GetDirectoryName(listingPath));
-                    File.WriteAllText(listingPath, game.listing.value.ToString());
-                }
             }
 
             ProgressUpdate?.Invoke(this, new UpdateProgress(3, 5));
@@ -134,7 +128,16 @@ namespace PQLauncher
                     if (prefsFile != null)
                     {
                         Logger?.Invoke(this, $"Backing up preferences file {prefsFile}.");
-                        File.Copy(prefsFile, prefsFile + ".bak", true);
+                        // check if backup exists, need to overwrite only if backup size is less
+                        var backupFileSize = 0L;
+                        if (File.Exists(prefsFile + ".bak"))
+                        {
+                            var fi = new FileInfo(prefsFile + ".bak");
+                            backupFileSize = fi.Length;
+                        }
+                        var prefsFi = new FileInfo(prefsFile);
+                        if (prefsFile.Length > backupFileSize)
+                            File.Copy(prefsFile, prefsFile + ".bak", true);
                     }
                 }
                 catch (Exception e)
@@ -167,10 +170,78 @@ namespace PQLauncher
             await UpdateFiles();
 
             ProgressUpdate?.Invoke(this, new UpdateProgress(5, 5));
+
+            // Save listing because we updated finally
+            if (game.listing.ready)
+            {
+                // Save the listing cache
+                Directory.CreateDirectory(Path.GetDirectoryName(listingPath));
+                File.WriteAllText(listingPath, game.listing.value.ToString());
+            }
+
             // Get the listing MD5
             Settings.ListingMD5[game.name] = GetMD5(listingPath);
 
             return true;
+        }
+
+        public async Task<bool> DeleteGame()
+        {
+            if (!game.listing.ready)
+            {
+                Logger?.Invoke(this, $"Downloading listing for mod {game.name}");
+                var cacheDir = Path.Join(Platform.ConfigurationPath, "mod", game.name);
+                var listingPath = Path.Join(Platform.ConfigurationPath, "mod", game.name, "listing.json");
+                var result = await game.listing.Download(cacheDir);
+                if (!result)
+                {
+                    // Check for cached listing
+                    if (File.Exists(listingPath))
+                    {
+                        game.listing.value = JObject.Parse(File.ReadAllText(listingPath));
+                        game.listing.ready = true;
+                    }
+                    else
+                    {
+                        Logger?.Invoke(this, $"Could not download listing for mod {game.name}. The mod will not be able to be updated.");
+                        return false;
+                    }
+                }
+            }
+            var listing = game.listing.value;
+            var installPath = Settings.InstallationPaths[game.name];
+            var res = Parallel.ForEach(IterateFiles(listing, installPath, ""), (a, _) =>
+            {
+                // Delete a
+                File.Delete(a.Path);
+            });
+            // Clear empty directories
+            DeleteEmptyDirs(installPath);
+            return true;
+        }
+
+        void DeleteEmptyDirs(string dir)
+        {
+            try
+            {
+                foreach (var d in Directory.EnumerateDirectories(dir))
+                {
+                    DeleteEmptyDirs(d);
+                }
+
+                var entries = Directory.EnumerateFileSystemEntries(dir);
+
+                if (!entries.Any())
+                {
+                    try
+                    {
+                        Directory.Delete(dir);
+                    }
+                    catch (UnauthorizedAccessException) { }
+                    catch (DirectoryNotFoundException) { }
+                }
+            }
+            catch (UnauthorizedAccessException) { }
         }
 
         void PruneIterate(JObject obj, string path)

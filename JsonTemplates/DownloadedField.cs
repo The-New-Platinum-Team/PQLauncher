@@ -1,6 +1,7 @@
 ﻿using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using System.Net;
 using System.Net.Http;
@@ -25,16 +26,27 @@ namespace PQLauncher.JsonTemplates
         /// Download the file this field is assigned to
         /// </summary>
         /// <returns>If the download was successful</returns>
-        async public Task<bool> Download()
+        async public Task<bool> Download(string cacheDir)
         {
             var client = new HttpClient()
             {
                 DefaultRequestVersion = HttpVersion.Version20,
             };
+
+            Directory.CreateDirectory(cacheDir);
+
+            var decodedPath = Uri.UnescapeDataString(m_address.AbsolutePath);
+            var fileBase = Path.GetFileNameWithoutExtension(decodedPath);
+
+            var cacheFile = Path.Combine(cacheDir, fileBase);
            
             try
             {
                 var json = await client.GetStringAsync(m_address);
+
+                // Write cache
+                File.WriteAllText(cacheFile, json);
+
                 if (typeof(T) == typeof(string))
                 {
                     value = (T)(object)json;
@@ -48,6 +60,15 @@ namespace PQLauncher.JsonTemplates
             }
             catch (Exception ex)
             {
+                if (File.Exists(cacheFile))
+                {
+                    // Read cache
+                    var json = File.ReadAllText(cacheFile);
+                    value = JsonConvert.DeserializeObject<T>(json);
+
+                    ready = true;
+                    return true;
+                }
                 return false;
             }
         }

@@ -16,6 +16,7 @@ using System.Runtime.InteropServices;
 using System.Text;
 using System.Text.Json.Serialization;
 using System.Threading.Tasks;
+using System.Xml.Linq;
 
 namespace PQLauncher
 {
@@ -199,6 +200,18 @@ namespace PQLauncher
                     mb.SetFocused(false);
             }
             sender.SetFocused(true);
+
+            RefreshView();
+        }
+
+        public void RefreshView()
+        {
+            // Update buttons
+            var modIsInstalled = launcherConfig.mods[currentMod].IsInstalled;
+            OpenFolderBtn.IsVisible = modIsInstalled;
+            PlayButtonText.Text = modIsInstalled ? "Play" : "Download";
+            PlayButtonIcon.Kind = modIsInstalled ? Material.Icons.MaterialIconKind.PlayCircleOutline : Material.Icons.MaterialIconKind.Download;
+            UninstallGame.IsEnabled = modIsInstalled;
         }
 
         private void OnMainThread(Action action)
@@ -212,6 +225,7 @@ namespace PQLauncher
             {
                 NewsBusy.IsBusy = true;
                 UpdatesBusy.IsBusy = true;
+                TitleBusy.IsBusy = true;
                 GameLocation.Content = "Game Location: " + Settings.InstallationPaths[currentMod];
             });
             var mod = launcherConfig.mods[currentMod];
@@ -224,7 +238,8 @@ namespace PQLauncher
 
         async Task LoadNewsAsync(ModConfig mod)
         {
-            if (!mod.news.ready) await mod.news.Download();
+            var cacheDir = Path.Join(Platform.ConfigurationPath, "mod", mod.name);
+            if (!mod.news.ready) await mod.news.Download(cacheDir);
             OnMainThread(() =>
             {
                 FormatHTML(NewsBlock, mod.news.value);
@@ -234,7 +249,8 @@ namespace PQLauncher
 
         async Task LoadChangelogAsync(ModConfig mod)
         {
-            if (!mod.changelog.ready) await mod.changelog.Download();
+            var cacheDir = Path.Join(Platform.ConfigurationPath, "mod", mod.name);
+            if (!mod.changelog.ready) await mod.changelog.Download(cacheDir);
             OnMainThread(() =>
             {
                 FormatHTML(UpdatesBlock, mod.changelog.value);
@@ -253,6 +269,7 @@ namespace PQLauncher
 
             OnMainThread(() =>
             {
+                TitleBusy.IsBusy = false;
                 GameTitle.Content = mod.gamename;
                 GameImage.Source = image;
                 GameBackdrop.Source = backdrop;
@@ -482,6 +499,8 @@ namespace PQLauncher
 
                         PlayButton.IsVisible = true;
                         PlayButton.IsEnabled = true;
+
+                        RefreshView();
                     });
                 });
             }
@@ -582,6 +601,20 @@ namespace PQLauncher
 
         private void UninstallGame_Click(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
         {
+            var dlg = DialogManager.CreateDialog();
+            dlg.SetTitle("Uninstall");
+            dlg.SetType(Avalonia.Controls.Notifications.NotificationType.Warning);
+            dlg.SetCanDismissWithBackgroundClick(true);
+            dlg.SetContent("Are you sure you want to uninstall this game?");
+            dlg.AddActionButton("Yes", async _ => {
+                var updater = new Updater(launcherConfig.mods[currentMod]);
+                await updater.DeleteGame();
+                RefreshView();
+
+            }, true, []);
+            dlg.AddActionButton("Close", _ => { }, true, []);
+
+            dlg.TryShow();
         }
     }
 }

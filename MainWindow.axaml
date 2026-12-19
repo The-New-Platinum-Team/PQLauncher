@@ -57,48 +57,50 @@
 			</Button>
 		</FlexPanel>
 		<StackPanel Grid.Row="0" Grid.Column="1">
-			<Grid Margin="0,0,0,0" Height="188" ClipToBounds="True">
-				<Image Name="GameBackdrop"
-					   Stretch="UniformToFill"
-					   RenderOptions.BitmapInterpolationMode="HighQuality"/>
-				<Border>
-					<Border.Background>
-						<LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,0%">
-							<GradientStop Color="#DD101827" Offset="0.0"/>
-							<GradientStop Color="#99101827" Offset="0.45"/>
-							<GradientStop Color="#22101827" Offset="1.0"/>
-						</LinearGradientBrush>
-					</Border.Background>
-				</Border>
-				<FlexPanel AlignItems="Center"
-						   JustifyContent="FlexStart"
-						   ColumnSpacing="24"
-						   Margin="24,0">
+			<sukiUi:BusyArea BusyText="Loading..." Name="TitleBusy">
+				<Grid Margin="0,0,0,0" Height="188" ClipToBounds="True">
+					<Image Name="GameBackdrop"
+						   Stretch="UniformToFill"
+						   RenderOptions.BitmapInterpolationMode="HighQuality"/>
+					<Border>
+						<Border.Background>
+							<LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,0%">
+								<GradientStop Color="#DD101827" Offset="0.0"/>
+								<GradientStop Color="#99101827" Offset="0.45"/>
+								<GradientStop Color="#22101827" Offset="1.0"/>
+							</LinearGradientBrush>
+						</Border.Background>
+					</Border>
+					<FlexPanel AlignItems="Center"
+							   JustifyContent="FlexStart"
+							   ColumnSpacing="24"
+							   Margin="24,0">
 
-					<StackPanel Orientation="Horizontal"
-								Spacing="24"
-								VerticalAlignment="Center">
+						<StackPanel Orientation="Horizontal"
+									Spacing="24"
+									VerticalAlignment="Center">
 
-						<Image Width="132"
-							   Height="132"
-							   Name="GameImage"
-							   Stretch="Uniform"
-							   RenderOptions.BitmapInterpolationMode="HighQuality"/>
+							<Image Width="132"
+								   Height="132"
+								   Name="GameImage"
+								   Stretch="Uniform"
+								   RenderOptions.BitmapInterpolationMode="HighQuality"/>
 
-						<Label Name="GameTitle"
-							   VerticalAlignment="Center"
-							   FontSize="36"
-							   FontWeight="DemiBold"
-							   Foreground="White"/>
-					</StackPanel>
-				</FlexPanel>
-				<Button Name="OpenFolderBtn" Width="147" Height="42" HorizontalAlignment="Right" Margin="0,0,24,0" HorizontalContentAlignment="Center" Classes="Discrete" Click="OpenGame_Click" >
-					<StackPanel Orientation="Horizontal">
-						<materialIcons:MaterialIcon Kind="Folder" Width="22" Height="22" />
-						<Label Margin="5,0,0,0" FontWeight="Bold" FontSize="14">Open Folder</Label>
-					</StackPanel>
-				</Button>
-			</Grid>
+							<Label Name="GameTitle"
+								   VerticalAlignment="Center"
+								   FontSize="36"
+								   FontWeight="DemiBold"
+								   Foreground="White"/>
+						</StackPanel>
+					</FlexPanel>
+					<Button Name="OpenFolderBtn" Width="147" Height="42" HorizontalAlignment="Right" Margin="0,0,24,0" HorizontalContentAlignment="Center" Classes="Discrete" Click="OpenGame_Click" >
+						<StackPanel Orientation="Horizontal">
+							<materialIcons:MaterialIcon Kind="Folder" Width="22" Height="22" />
+							<Label Margin="5,0,0,0" FontWeight="Bold" FontSize="14">Open Folder</Label>
+						</StackPanel>
+					</Button>
+				</Grid>
+			</sukiUi:BusyArea>
 			<TabControl Margin="16,10,16,0">
 				<TabItem MaxWidth="600" >
 					<TabItem.Header>
@@ -188,8 +190,8 @@
 			<StackPanel Margin="0,22,0,22">
 				<Button Name="PlayButton" Width="177" Height="52" HorizontalAlignment="Center" HorizontalContentAlignment="Center" Classes="Flat" Click="Play_Click" >
 					<StackPanel Orientation="Horizontal">
-						<PathIcon Foreground="White" Data="{StaticResource play_button}"/>
-						<Label Margin="5,0,0,0" FontWeight="Bold" FontSize="18">Play</Label>
+						<materialIcons:MaterialIcon Kind="PlayCircleOutline" Name="PlayButtonIcon" Height="24"/>
+						<TextBlock Margin="5,0,0,0" FontWeight="Bold" Name="PlayButtonText" FontSize="18">Play</TextBlock>
 					</StackPanel>
 				</Button>
 				<ProgressBar Margin="40,20,40,20" HorizontalAlignment="Stretch" Name="DownloadProgress">
