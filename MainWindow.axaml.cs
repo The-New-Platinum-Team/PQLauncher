@@ -1,5 +1,6 @@
 using Avalonia.Controls;
 using Avalonia.Controls.Documents;
+using Avalonia.Input.Platform;
 using Avalonia.Media;
 using Avalonia.Media.TextFormatting;
 using Avalonia.Threading;
@@ -188,6 +189,8 @@ namespace PQLauncher
                 LaunchGame(false);
                 gameLaunchArgs = null;
             }
+
+            RefreshView();
         }
 
         private void OnModChanged(ModButton sender, ModConfig obj)
@@ -212,6 +215,7 @@ namespace PQLauncher
             PlayButtonText.Text = modIsInstalled ? "Play" : "Download";
             PlayButtonIcon.Kind = modIsInstalled ? Material.Icons.MaterialIconKind.PlayCircleOutline : Material.Icons.MaterialIconKind.Download;
             UninstallGame.IsEnabled = modIsInstalled;
+            RemoveConfiguration.IsEnabled = !modIsInstalled && !launcherConfig.defaultmods.Values.Contains(currentMod); // can remove only if its not installed and its not a default mod
         }
 
         private void OnMainThread(Action action)
@@ -425,6 +429,7 @@ namespace PQLauncher
                 bool w2 = false;
                 bool w3 = false;
                 var logQueue = new StringBuilder();
+                var consoleHistory = new StringBuilder();
 
                 updater.ProgressUpdate += (object sender, UpdateProgress progress) =>
                 {
@@ -449,27 +454,35 @@ namespace PQLauncher
                 };
                 updater.Logger += (object sender, string message) =>
                 {
-                    if (w3)
-                    {
-                        lock (logQueue)
-                        {
-                            logQueue.AppendLine(message);
-                        }
-                        return;
-                    }
-                    w3 = true;
-                    var msg = "";
+                    bool shouldSchedule = false;
+
                     lock (logQueue)
                     {
-                        msg = logQueue.ToString() + message;
-                        logQueue.Clear();
+                        logQueue.AppendLine(message);
+                        if (!w3)
+                        {
+                            w3 = true;
+                            shouldSchedule = true;
+                        }
                     }
-                    OnMainThread(() =>
+
+                    if (shouldSchedule)
                     {
-                        w3 = false;
-                        ConsoleBlock.Text += msg + "\n";
-                        ConsoleScroll.ScrollToEnd();
-                    });
+                        OnMainThread(() =>
+                        {
+                            string batch;
+                            lock (logQueue)
+                            {
+                                batch = logQueue.ToString();
+                                logQueue.Clear();
+                                w3 = false; // Reset inside the lock!
+                            }
+
+                            consoleHistory.Append(batch);
+                            ConsoleBlock.Text = consoleHistory.ToString();
+                            ConsoleScroll.ScrollToEnd();
+                        });
+                    }
                 };
                 Task.Run(async () =>
                 {
@@ -606,7 +619,8 @@ namespace PQLauncher
             dlg.SetType(Avalonia.Controls.Notifications.NotificationType.Warning);
             dlg.SetCanDismissWithBackgroundClick(true);
             dlg.SetContent("Are you sure you want to uninstall this game?");
-            dlg.AddActionButton("Yes", async _ => {
+            dlg.AddActionButton("Yes", async _ =>
+            {
                 var updater = new Updater(launcherConfig.mods[currentMod]);
                 await updater.DeleteGame();
                 RefreshView();
@@ -615,6 +629,21 @@ namespace PQLauncher
             dlg.AddActionButton("Close", _ => { }, true, []);
 
             dlg.TryShow();
+        }
+
+        private void RemoveConfiguration_Click(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
+        {
+            var modID = currentMod;
+            Settings.InstalledMods.Remove(modID);
+            Settings.InstallationPaths.Remove(modID);
+            launcherConfig.mods.Remove(modID);
+            Settings.Save();
+            PopulateEntries();
+        }
+
+        private void CopyConsole_Click(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
+        {
+            TopLevel.GetTopLevel(this)?.Clipboard?.SetTextAsync(ConsoleBlock.Text);
         }
     }
 }

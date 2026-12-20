@@ -6,17 +6,7 @@
 			 Width="500"
              x:Class="PQLauncher.ModManager">
 	<StackPanel>
-		<StackPanel Name="ManagerPanel" IsVisible="True">
-			<TableView Name="ModGrid" Height="200" SelectionChanged="DataGrid_SelectionChanged">
-			</TableView>
-			<StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
-				<Button Margin="0,0,10,0" Name="OpenDirectoryBtn" Click="OpenDirectory_Click">Open Directory</Button>
-				<Button Margin="0,0,10,0" Name="RemoveMod" Click="RemoveMod_Click">Remove Mod</Button>
-				<Button Margin="0,0,10,0" Click="AddMod_Click">Add Mod</Button>
-				<Button Margin="0,0,0,0" Click="Done_Click">Done</Button>
-			</StackPanel>
-		</StackPanel>
-		<StackPanel Name="AddModPanel" IsVisible="False">
+		<StackPanel Name="AddModPanel" IsVisible="True" Spacing="20">
 			<DockPanel>
 				<Label DockPanel.Dock="Left" VerticalContentAlignment="Center">Config URL:</Label>
 				<TextBox DockPanel.Dock="Right" Name="ConfigUrlBox"></TextBox>
