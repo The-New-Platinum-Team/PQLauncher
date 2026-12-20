@@ -12,7 +12,7 @@
         Title="Marble Blast Launcher" 
 		Name="MainWnd"
 		CanMaximize="False"
-		WindowDecorations="BorderOnly"
+		WindowDecorations="None"
 		ExtendClientAreaTitleBarHeightHint="40"
 		ExtendClientAreaToDecorationsHint="False"
 		>
@@ -26,7 +26,19 @@
 	</Window.Resources>
 
 	<Grid ColumnDefinitions="240, *">
-		<FlexPanel Direction="Column" Grid.Row="0" Grid.Column="0" Background="#EBEBEB" >
+		<FlexPanel Direction="Column" Grid.Row="0" Grid.Column="0" Background="{DynamicResource ModSidebarBackgroundBrush}" >
+			<FlexPanel.Resources>
+				<ResourceDictionary>
+					<ResourceDictionary.ThemeDictionaries>
+						<ResourceDictionary x:Key="Light">
+							<SolidColorBrush x:Key="ModSidebarBackgroundBrush" Color="#EBEBEB" />
+						</ResourceDictionary>
+						<ResourceDictionary x:Key="Dark">
+							<SolidColorBrush x:Key="ModSidebarBackgroundBrush" Color="#1F000000" />
+						</ResourceDictionary>
+					</ResourceDictionary.ThemeDictionaries>
+				</ResourceDictionary>
+			</FlexPanel.Resources>
 			<ScrollViewer>
 				<StackPanel Name="ModList" Margin="12" Spacing="8">
 				</StackPanel>
@@ -44,17 +56,23 @@
 							VerticalAlignment="Center">
 					<Viewbox Width="18" Height="18"
 							 VerticalAlignment="Center">
-						<materialIcons:MaterialIcon Kind="Plus" />
+						<materialIcons:MaterialIcon Kind="Plus" Foreground="{DynamicResource ThemeForegroundLowBrush}" />
 					</Viewbox>
 
 					<TextBlock
 						Text="Add game config"
 						FontSize="14"
-						Foreground="#5F6673"
+						Foreground="{DynamicResource ThemeForegroundLowBrush}"
 						VerticalAlignment="Center"
 						/>
 				</StackPanel>
 			</Button>
+			<StackPanel VerticalAlignment="Bottom" HorizontalAlignment="Center" Orientation="Horizontal" Margin="0,0,0,16">
+				<materialIcons:MaterialIcon Kind="WbSunny" Width="16" Height="16" />
+				<ToggleSwitch Name="ThemeChange" Click="ThemeChange_Click"/>
+				<materialIcons:MaterialIcon Kind="MoonAndStars" Width="16" Height="16" />
+			</StackPanel>
+
 		</FlexPanel>
 		<StackPanel Grid.Row="0" Grid.Column="1">
 			<sukiUi:BusyArea BusyText="Loading..." Name="TitleBusy">

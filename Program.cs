@@ -1,4 +1,5 @@
 ﻿using Avalonia;
+using Avalonia.Media;
 using Newtonsoft.Json.Linq;
 using PQLauncher.JsonTemplates;
 using System;
@@ -35,6 +36,7 @@ namespace PQLauncher
         {
             // Setup AppBuilder with extensions
             AppBuilder appBuilder = AppBuilder.Configure<App>()
+                                    .UsePlatformDetect()
                                     .LogToTrace();
             try
             {

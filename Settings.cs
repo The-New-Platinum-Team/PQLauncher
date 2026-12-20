@@ -16,6 +16,7 @@ namespace PQLauncher
         public required Dictionary<string, string> InstallationPaths;
         public required Dictionary<string, Uri> InstalledMods;
         public required Dictionary<string, string> ListingMD5;
+        public required bool? DarkTheme;
 
         public SettingsStruct()
         {
@@ -29,6 +30,8 @@ namespace PQLauncher
         public static Dictionary<string, Uri> InstalledMods { get; set; } = new Dictionary<string, Uri>();
         public static Dictionary<string, string> ListingMD5 { get; set; } = new Dictionary<string, string>();
 
+        public static bool DarkTheme = false;
+
         public static void Load()
         {
             if (!File.Exists(Path.Join(Platform.ConfigurationPath, "settings.json")))
@@ -39,7 +42,8 @@ namespace PQLauncher
                 {
                     InstallationPaths = new Dictionary<string, string>(),
                     InstalledMods = new Dictionary<string, Uri>(),
-                    ListingMD5 = new Dictionary<string, string>()
+                    ListingMD5 = new Dictionary<string, string>(),
+                    DarkTheme = false
                 });
                 File.WriteAllText(Path.Join(Platform.ConfigurationPath, "settings.json"), json);
             }
@@ -52,6 +56,7 @@ namespace PQLauncher
                     InstallationPaths = settings.InstallationPaths;
                     InstalledMods = settings.InstalledMods;
                     ListingMD5 = settings.ListingMD5;
+                    DarkTheme = settings.DarkTheme ?? false;
                 }
             }
         }
@@ -63,7 +68,8 @@ namespace PQLauncher
             {
                 InstallationPaths = InstallationPaths,
                 InstalledMods = InstalledMods,
-                ListingMD5 = ListingMD5
+                ListingMD5 = ListingMD5,
+                DarkTheme = DarkTheme
             });
             File.WriteAllText(Path.Join(Platform.ConfigurationPath, "settings.json"), json);
         }

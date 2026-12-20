@@ -6,6 +6,7 @@ using Avalonia.Media.TextFormatting;
 using Avalonia.Threading;
 using Newtonsoft.Json;
 using PQLauncher.JsonTemplates;
+using SukiUI;
 using SukiUI.Controls;
 using SukiUI.Dialogs;
 using System;
@@ -49,6 +50,12 @@ namespace PQLauncher
             DialogHost.Manager = DialogManager;
 
             Settings.Load();
+            if (Settings.DarkTheme)
+            {
+                SukiTheme.GetInstance().ChangeBaseTheme(Avalonia.Styling.ThemeVariant.Dark);
+                ThemeChange.IsChecked = true;
+            }
+
 
             if (RuntimeInformation.IsOSPlatform(OSPlatform.Windows))
             {
@@ -377,7 +384,8 @@ namespace PQLauncher
                             else
                                 selectedFolder = selectedFolder.Replace("file:///", "/");
 
-                            OnMainThread(() => {
+                            OnMainThread(() =>
+                            {
                                 Settings.InstallationPaths[currentMod] = selectedFolder;
                                 Settings.Save();
 
@@ -649,6 +657,13 @@ namespace PQLauncher
         private void CopyConsole_Click(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
         {
             TopLevel.GetTopLevel(this)?.Clipboard?.SetTextAsync(ConsoleBlock.Text);
+        }
+
+        private void ThemeChange_Click(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
+        {
+            SukiTheme.GetInstance().SwitchBaseTheme();
+            Settings.DarkTheme = !Settings.DarkTheme;
+            Settings.Save();
         }
     }
 }

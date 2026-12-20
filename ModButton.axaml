@@ -7,10 +7,22 @@
              xmlns:suki="clr-namespace:SukiUI.Theme;assembly=SukiUI"
              mc:Ignorable="d" d:DesignWidth="216" d:DesignHeight="56"
              x:Class="PQLauncher.ModButton">
+  <UserControl.Resources>
+  	<ResourceDictionary>
+  		<ResourceDictionary.ThemeDictionaries>
+  			<ResourceDictionary x:Key="Light">
+  				<SolidColorBrush x:Key="ButtonBackground" Color="#E3E5EA" />
+  			</ResourceDictionary>
+  			<ResourceDictionary x:Key="Dark">
+  				<SolidColorBrush x:Key="ButtonBackground" Color="#10FFFFFF" />
+  			</ResourceDictionary>
+  		</ResourceDictionary.ThemeDictionaries>
+  	</ResourceDictionary>
+  </UserControl.Resources>
   <UserControl.Styles>
     <Style Selector="Button">
         <Setter Property="BorderThickness" Value="0" />
-        <Setter Property="Background" Value="#E3E5EA" />
+        <Setter Property="Background" Value="{DynamicResource ButtonBackground}" />
     </Style>
   </UserControl.Styles>
   <Button
