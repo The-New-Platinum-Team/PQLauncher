@@ -393,7 +393,7 @@ namespace PQLauncher
                         AllowMultiple = false,
                         Title = "Select the game folder",
                     });
-                    folderTask.ContinueWith((t) =>
+                    await folderTask.ContinueWith((t) =>
                     {
                         var folder = t.Result;
                         if (folder.Count != 0)
@@ -402,7 +402,10 @@ namespace PQLauncher
                             {
                                 // Set the game folder
                                 var selectedFolder = folder.First().Path.ToString();
-                                selectedFolder = selectedFolder.Replace("file:///", "");
+                                if (RuntimeInformation.IsOSPlatform(OSPlatform.Windows))
+                                    selectedFolder = selectedFolder.Replace("file:///", "");
+                                else
+                                    selectedFolder = selectedFolder.Replace("file:///", "/");
                                 Settings.InstallationPaths[currentMod] = selectedFolder;
                                 Settings.Save();
 
