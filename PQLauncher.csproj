@@ -20,6 +20,7 @@
 	<DebugSymbols>false</DebugSymbols>
 	<GenerateDocumentationFile>false</GenerateDocumentationFile>
 	<InvariantGlobalization>true</InvariantGlobalization>
+	<UseAvaloniaUI>true</UseAvaloniaUI>
   </PropertyGroup>
   <ItemGroup>
     <Content Include="PQ_Icon.ico" />
