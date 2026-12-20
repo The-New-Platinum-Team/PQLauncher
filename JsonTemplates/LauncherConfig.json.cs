@@ -2,6 +2,7 @@
 using Newtonsoft.Json.Linq;
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using System.Net;
 using System.Net.Http;
@@ -46,16 +47,21 @@ namespace PQLauncher.JsonTemplates
                 DefaultRequestVersion = HttpVersion.Version20,
             };
 
-            string json = await http.GetStringAsync(m_address);
-            jsonData = json;
-
             try
             {
+                string json = await http.GetStringAsync(m_address);
+                jsonData = json;
                 JsonConvert.PopulateObject(json, this);
             }
             catch (Exception ex)
             {
-                return false;
+                if (!File.Exists(Path.Join(Platform.ConfigurationPath, "config.json")))
+                {
+                    return false;
+                }
+                
+                jsonData = File.ReadAllText(Path.Join(Platform.ConfigurationPath, "config.json"));
+                JsonConvert.PopulateObject(jsonData, this);
             }
 
             return await DownloadMods();
@@ -66,27 +72,44 @@ namespace PQLauncher.JsonTemplates
         /// </summary>
         /// <param name="address">Address of the mod's config.json file</param>
         /// <returns>If the download was successful</returns>
-        async public Task<ModConfig> DownloadMod(Uri address)
+        async public Task<ModConfig> DownloadMod(string name, Uri address)
         {
             var http = new HttpClient()
             {
                 DefaultRequestVersion = HttpVersion.Version20,
             };
 
-            string json = await http.GetStringAsync(address);
+            var cachePath = Path.Join(Platform.ConfigurationPath, "mod", name, "config");
             ModConfig config = null;
             try
             {
+                string json = await http.GetStringAsync(address);
                 config = JsonConvert.DeserializeObject<ModConfig>(json);
                 lock (mods) {
                     mods.Add(config.name, config);
                 }
                 Settings.AddModification(config, address);
 
+                // Save config to disk
+                if (name == null)
+                    cachePath = Path.Join(Platform.ConfigurationPath, "mod", config.name, "config");
+                File.WriteAllText(cachePath, json);
+
                 return config;
             }
             catch (Exception ex)
             {
+                // Read from disk cache
+                if (File.Exists(cachePath) && name != null)
+                {
+                    var json = File.ReadAllText(cachePath);
+                    config = JsonConvert.DeserializeObject<ModConfig>(json);
+                    lock (mods)
+                    {
+                        mods.Add(config.name, config);
+                    }
+                    Settings.AddModification(config, address);
+                }
                 return config;
             }
         }
@@ -101,17 +124,17 @@ namespace PQLauncher.JsonTemplates
             List<Task<ModConfig>> tasks = new List<Task<ModConfig>>();
             foreach (Uri address in defaultmods.Keys)
             {
-                tasks.Add(DownloadMod(address));
+                tasks.Add(DownloadMod(defaultmods[address], address));
             }
-            foreach (Uri address in Settings.InstalledMods.Values)
+            foreach (var kvp in Settings.InstalledMods)
             {
-                if (defaultmods.ContainsKey(address))
+                if (defaultmods.ContainsKey(kvp.Value))
                     continue;
-                tasks.Add(DownloadMod(address));
+                tasks.Add(DownloadMod(kvp.Key, kvp.Value));
             }
 
             //We're successful when all mods are downloaded successfully
-            ModConfig[] results = await Task.WhenAll<ModConfig>(tasks.ToArray());
+            ModConfig[] results = await Task.WhenAll<ModConfig>(tasks.Where(x => x != null).ToArray());
             return !results.Contains(null);
         }
     }

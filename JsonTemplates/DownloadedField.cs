@@ -64,6 +64,12 @@ namespace PQLauncher.JsonTemplates
                 {
                     // Read cache
                     var json = File.ReadAllText(cacheFile);
+                    if (typeof(T) == typeof(string))
+                    {
+                        value = (T)(object)json;
+                        ready = true;
+                        return true;
+                    }
                     value = JsonConvert.DeserializeObject<T>(json);
 
                     ready = true;

@@ -51,7 +51,7 @@ public partial class ModManager : UserControl
             var configUrl = new Uri(ConfigUrlBox.Text);
             Task.Run(async () =>
             {
-                await launcherConfig.DownloadMod(configUrl);
+                await launcherConfig.DownloadMod(null, configUrl);
                 OnMainThread(() =>
                 {
                     RefreshMods?.Invoke(this, EventArgs.Empty);

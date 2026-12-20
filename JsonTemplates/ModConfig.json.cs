@@ -143,16 +143,29 @@ namespace PQLauncher.JsonTemplates
             Directory.CreateDirectory(Path.GetDirectoryName(savePath));
 
             var httpClient = new HttpClient();
-            var resp = await httpClient.GetAsync(background);
-            if (resp.StatusCode == System.Net.HttpStatusCode.OK)
+            try
             {
-                var data = await resp.Content.ReadAsByteArrayAsync();
-                // Save it!
-                File.WriteAllBytes(savePath, data);
-                using var ms = new MemoryStream(data);
-                return (downloadedBackground = new Bitmap(ms));
+                var resp = await httpClient.GetAsync(background);
+                if (resp.StatusCode == System.Net.HttpStatusCode.OK)
+                {
+                    var data = await resp.Content.ReadAsByteArrayAsync();
+                    // Save it!
+                    File.WriteAllBytes(savePath, data);
+                    using var ms = new MemoryStream(data);
+                    return (downloadedBackground = new Bitmap(ms));
+                }
+                else
+                {
+                    // Try to see if we can load from saved disk cache
+                    if (File.Exists(savePath))
+                    {
+                        using var ms = new MemoryStream(File.ReadAllBytes(savePath));
+                        return (downloadedImage = new Bitmap(ms));
+                    }
+                    return (downloadedBackground = new WriteableBitmap(new Avalonia.PixelSize(200, 200), new Avalonia.Vector(96, 96), PixelFormat.Bgra8888, AlphaFormat.Premul));
+                }
             }
-            else
+            catch (Exception)
             {
                 // Try to see if we can load from saved disk cache
                 if (File.Exists(savePath))
