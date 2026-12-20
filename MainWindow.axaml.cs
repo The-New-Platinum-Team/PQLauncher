@@ -223,6 +223,11 @@ namespace PQLauncher
             PlayButtonIcon.Kind = modIsInstalled ? Material.Icons.MaterialIconKind.PlayCircleOutline : Material.Icons.MaterialIconKind.Download;
             UninstallGame.IsEnabled = modIsInstalled;
             RemoveConfiguration.IsEnabled = !modIsInstalled && !launcherConfig.defaultmods.Values.Contains(currentMod); // can remove only if its not installed and its not a default mod
+            foreach (var btn in ModList.Children)
+            {
+                if (btn is ModButton mb)
+                    mb.UpdateView();
+            }    
         }
 
         private void OnMainThread(Action action)

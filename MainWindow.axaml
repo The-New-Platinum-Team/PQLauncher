@@ -213,10 +213,10 @@
 			</TabControl>
 
 			<StackPanel Margin="0,22,0,22">
-				<Button Name="PlayButton" Width="177" Height="52" HorizontalAlignment="Center" HorizontalContentAlignment="Center" Classes="Flat" Click="Play_Click" >
+				<Button Name="PlayButton" Width="177" Height="52" HorizontalAlignment="Center" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" Classes="Flat" Click="Play_Click" >
 					<StackPanel Orientation="Horizontal">
 						<materialIcons:MaterialIcon Kind="PlayCircleOutline" Name="PlayButtonIcon" Height="24"/>
-						<TextBlock Margin="5,0,0,0" FontWeight="Bold" Name="PlayButtonText" FontSize="18">Play</TextBlock>
+						<TextBlock Margin="5,0,0,0" VerticalAlignment="Center" FontWeight="Bold" Name="PlayButtonText" FontSize="18">Play</TextBlock>
 					</StackPanel>
 				</Button>
 				<ProgressBar Margin="40,20,40,20" HorizontalAlignment="Stretch" Name="DownloadProgress">
