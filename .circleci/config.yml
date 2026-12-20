@@ -85,6 +85,7 @@ jobs:
                 shell: powershell.exe
                 command: |
                     choco install dotnet-8.0-sdk -y --no-progress
+                    choco install dotnet-10.0-sdk -y --no-progress
           - run:
                 name: Compile Windows
                 shell: powershell.exe

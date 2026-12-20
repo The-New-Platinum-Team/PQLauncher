@@ -31,10 +31,6 @@
     <PackageReference Include="Material.Icons.Avalonia" Version="3.0.3-nightly.3" />
     <PackageReference Include="Newtonsoft.Json" Version="14.0.1-beta2" />
     <PackageReference Include="SukiUI" Version="7.0.2-nightly20261204.539" />
-	<PackageReference Include="Microsoft.Net.Compilers.Toolset" Version="4.14.0">
-	    <PrivateAssets>all</PrivateAssets>
-	    <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
-	</PackageReference>
   </ItemGroup>
 
   <ItemGroup>
