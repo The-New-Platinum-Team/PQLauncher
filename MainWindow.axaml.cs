@@ -57,15 +57,15 @@ namespace PQLauncher
             }
 
 
-            if (RuntimeInformation.IsOSPlatform(OSPlatform.Windows))
-            {
-                ProtocolHandler.TryParseArguments((args) =>
-                {
-                    shouldLaunchGame = true;
-                    gameLaunchArgs = args;
-                });
-                ProtocolHandler.TryRegister();
-            }
+            //if (RuntimeInformation.IsOSPlatform(OSPlatform.Windows))
+            //{
+            //    ProtocolHandler.TryParseArguments((args) =>
+            //    {
+            //        shouldLaunchGame = true;
+            //        gameLaunchArgs = args;
+            //    });
+            //    ProtocolHandler.TryRegister();
+            //}
 
             launcherConfig = new LauncherConfig(new Uri(Platform.LauncherConfigurationUrl));
 
