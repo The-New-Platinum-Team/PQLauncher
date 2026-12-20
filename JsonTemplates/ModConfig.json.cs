@@ -7,6 +7,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Net.Http;
+using System.Runtime.InteropServices;
 using System.Text;
 using System.Threading.Tasks;
 
@@ -181,7 +182,13 @@ namespace PQLauncher.JsonTemplates
         {
             get
             {
-                var gamePath = Settings.InstallationPaths[name];
+                if (!Settings.InstallationPaths.TryGetValue(name, out string gamePath))
+                {
+                    var suffix = "";
+                    if (RuntimeInformation.IsOSPlatform(OSPlatform.OSX))
+                        suffix = ".app";
+                    gamePath = Path.Join(Platform.DefaultInstallationPath, gamename + suffix);
+                }
                 var executablePath = launchpath.TrimStart('/');
 
                 var fullPath = Path.Join(gamePath, executablePath);

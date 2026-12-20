@@ -110,6 +110,8 @@ namespace PQLauncher.JsonTemplates
                     }
                     Settings.AddModification(config, address);
                 }
+                else
+                    return null;
                 return config;
             }
         }

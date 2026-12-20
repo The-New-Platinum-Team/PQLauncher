@@ -76,13 +76,15 @@ namespace PQLauncher
 
         public static void AddModification(ModConfig config, Uri configUri)
         {
-            if (!InstalledMods.ContainsKey(config.name))
+            if (!InstalledMods.ContainsKey(config.name) || !InstallationPaths.ContainsKey(config.name))
             {
-                InstalledMods.Add(config.name, configUri);
+                if (!InstalledMods.ContainsKey(config.name))
+                    InstalledMods.Add(config.name, configUri);
                 var suffix = "";
                 if (RuntimeInformation.IsOSPlatform(OSPlatform.OSX))
                     suffix = ".app";
-                InstallationPaths.Add(config.name, Path.Join(Platform.DefaultInstallationPath, config.gamename + suffix));
+                if (!InstallationPaths.ContainsKey(config.name))
+                    InstallationPaths.Add(config.name, Path.Join(Platform.DefaultInstallationPath, config.gamename + suffix));
                 Save();
             }
         }
