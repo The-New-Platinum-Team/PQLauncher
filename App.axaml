@@ -8,7 +8,7 @@
 
 	<Application.Resources>
 		<ResourceDictionary>
-			<FontFamily x:Key="DefaultFontFamily">Segoe UI</FontFamily>
+			<FontFamily x:Key="DefaultFontFamily">Segoe UI, Noto Sans, Ubuntu, Cantarell, Liberation Sans, DejaVu Sans</FontFamily>
 		</ResourceDictionary>
 	</Application.Resources>
 
