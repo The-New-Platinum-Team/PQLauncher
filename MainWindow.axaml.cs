@@ -350,7 +350,7 @@ namespace PQLauncher
             }
         }
 
-        private void ChangeGameLocation_Click(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
+        private async void ChangeGameLocation_Click(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
         {
             if (currentMod != null && currentMod != "")
             {
@@ -358,24 +358,26 @@ namespace PQLauncher
                 if (path != null && path != "")
                 {
                     Settings.InstallationPaths.TryGetValue(currentMod, out string existingPath);
-                    var startLoc = StorageProvider.TryGetFolderFromPathAsync(new Uri(existingPath));
-                    startLoc.Wait();
+                    var startLoc = await StorageProvider.TryGetFolderFromPathAsync(new Uri(existingPath));
                     var folderTask = StorageProvider.OpenFolderPickerAsync(new Avalonia.Platform.Storage.FolderPickerOpenOptions()
                     {
                         AllowMultiple = false,
-                        SuggestedStartLocation = startLoc.Result,
+                        SuggestedStartLocation = startLoc,
                         Title = "Select the game folder",
                     });
-                    folderTask.ContinueWith((t) =>
+                    await folderTask.ContinueWith((t) =>
                     {
                         var folder = t.Result;
                         if (folder.Count != 0)
                         {
-                            OnMainThread(() =>
-                            {
-                                // Set the game folder
-                                var selectedFolder = folder.First().Path.ToString();
+                            // Set the game folder
+                            var selectedFolder = folder.First().Path.ToString();
+                            if (RuntimeInformation.IsOSPlatform(OSPlatform.Windows))
                                 selectedFolder = selectedFolder.Replace("file:///", "");
+                            else
+                                selectedFolder = selectedFolder.Replace("file:///", "/");
+
+                            OnMainThread(() => {
                                 Settings.InstallationPaths[currentMod] = selectedFolder;
                                 Settings.Save();
 
