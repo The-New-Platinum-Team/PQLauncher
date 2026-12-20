@@ -1,5 +1,6 @@
 using Avalonia.Controls;
 using Avalonia.Controls.Documents;
+using Avalonia.Input;
 using Avalonia.Input.Platform;
 using Avalonia.Media;
 using Avalonia.Media.TextFormatting;
@@ -370,34 +371,65 @@ namespace PQLauncher
                 if (path != null && path != "")
                 {
                     Settings.InstallationPaths.TryGetValue(currentMod, out string existingPath);
-                    var startLoc = await StorageProvider.TryGetFolderFromPathAsync(new Uri(existingPath));
-                    var folderTask = StorageProvider.OpenFolderPickerAsync(new Avalonia.Platform.Storage.FolderPickerOpenOptions()
+                    try
                     {
-                        AllowMultiple = false,
-                        SuggestedStartLocation = startLoc,
-                        Title = "Select the game folder",
-                    });
-                    await folderTask.ContinueWith((t) =>
-                    {
-                        var folder = t.Result;
-                        if (folder.Count != 0)
+                        var startLoc = await StorageProvider.TryGetFolderFromPathAsync(new Uri(existingPath));
+                        var folderTask = StorageProvider.OpenFolderPickerAsync(new Avalonia.Platform.Storage.FolderPickerOpenOptions()
                         {
-                            // Set the game folder
-                            var selectedFolder = folder.First().Path.ToString();
-                            if (RuntimeInformation.IsOSPlatform(OSPlatform.Windows))
-                                selectedFolder = selectedFolder.Replace("file:///", "");
-                            else
-                                selectedFolder = selectedFolder.Replace("file:///", "/");
-
-                            OnMainThread(() =>
+                            AllowMultiple = false,
+                            SuggestedStartLocation = startLoc,
+                            Title = "Select the game folder",
+                        });
+                        await folderTask.ContinueWith((t) =>
+                        {
+                            var folder = t.Result;
+                            if (folder.Count != 0)
                             {
-                                Settings.InstallationPaths[currentMod] = selectedFolder;
-                                Settings.Save();
+                                // Set the game folder
+                                var selectedFolder = folder.First().Path.ToString();
+                                if (RuntimeInformation.IsOSPlatform(OSPlatform.Windows))
+                                    selectedFolder = selectedFolder.Replace("file:///", "");
+                                else
+                                    selectedFolder = selectedFolder.Replace("file:///", "/");
 
-                                GameLocation.Content = "Game Location: " + Settings.InstallationPaths[currentMod];
-                            });
-                        }
-                    });
+                                OnMainThread(() =>
+                                {
+                                    Settings.InstallationPaths[currentMod] = selectedFolder;
+                                    Settings.Save();
+
+                                    GameLocation.Content = "Game Location: " + Settings.InstallationPaths[currentMod];
+                                });
+                            }
+                        });
+                    }
+                    catch (Exception)
+                    {
+                        var folderTask = StorageProvider.OpenFolderPickerAsync(new Avalonia.Platform.Storage.FolderPickerOpenOptions()
+                        {
+                            AllowMultiple = false,
+                            Title = "Select the game folder",
+                        });
+                        await folderTask.ContinueWith((t) =>
+                        {
+                            var folder = t.Result;
+                            if (folder.Count != 0)
+                            {
+                                OnMainThread(() =>
+                                {
+                                    // Set the game folder
+                                    var selectedFolder = folder.First().Path.ToString();
+                                    if (RuntimeInformation.IsOSPlatform(OSPlatform.Windows))
+                                        selectedFolder = selectedFolder.Replace("file:///", "");
+                                    else
+                                        selectedFolder = selectedFolder.Replace("file:///", "/");
+                                    Settings.InstallationPaths[currentMod] = selectedFolder;
+                                    Settings.Save();
+
+                                    GameLocation.Content = "Game Location: " + Settings.InstallationPaths[currentMod];
+                                });
+                            }
+                        });
+                    }
                 }
                 else
                 {
@@ -669,6 +701,17 @@ namespace PQLauncher
             SukiTheme.GetInstance().SwitchBaseTheme();
             Settings.DarkTheme = !Settings.DarkTheme;
             Settings.Save();
+        }
+
+        private void ResizeGrip_PointerPressed(object? sender, PointerPressedEventArgs e)
+        {
+            if (sender is Control control && control.Tag is string edgeName
+                && Enum.TryParse<WindowEdge>(edgeName, out var edge)
+                && e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
+            {
+                BeginResizeDrag(edge, e);
+                e.Handled = true;
+            }
         }
     }
 }

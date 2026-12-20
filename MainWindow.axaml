@@ -7,14 +7,14 @@
 		xmlns:suki="clr-namespace:SukiUI.Theme;assembly=SukiUI"
 		xmlns:local="clr-namespace:PQLauncher;assembly=PQLauncher"
 		xmlns:materialIcons="clr-namespace:Material.Icons.Avalonia;assembly=Material.Icons.Avalonia"
-        mc:Ignorable="d" d:DesignWidth="1180" d:DesignHeight="800" Width="1180" Height="800" MinWidth="1180" MaxWidth="1180" MinHeight="800" MaxHeight="800"
+        mc:Ignorable="d" d:DesignWidth="1180" d:DesignHeight="800" Width="1180" Height="800" MinWidth="1180" MinHeight="800"
         x:Class="PQLauncher.MainWindow"
         Title="Marble Blast Launcher" 
 		Name="MainWnd"
-		CanMaximize="False"
 		WindowDecorations="None"
 		ExtendClientAreaTitleBarHeightHint="40"
 		ExtendClientAreaToDecorationsHint="False"
+		CanResize="True"
 		>
 	<sukiUi:SukiWindow.Hosts>
 		<sukiUi:SukiDialogHost Name="DialogHost"/>
@@ -25,207 +25,217 @@
 		<StreamGeometry x:Key="plus_icon">M12 5v14M5 12h14</StreamGeometry>
 	</Window.Resources>
 
-	<Grid ColumnDefinitions="240, *">
-		<FlexPanel Direction="Column" Grid.Row="0" Grid.Column="0" Background="{DynamicResource ModSidebarBackgroundBrush}" >
-			<FlexPanel.Resources>
-				<ResourceDictionary>
-					<ResourceDictionary.ThemeDictionaries>
-						<ResourceDictionary x:Key="Light">
-							<SolidColorBrush x:Key="ModSidebarBackgroundBrush" Color="#EBEBEB" />
-						</ResourceDictionary>
-						<ResourceDictionary x:Key="Dark">
-							<SolidColorBrush x:Key="ModSidebarBackgroundBrush" Color="#1F000000" />
-						</ResourceDictionary>
-					</ResourceDictionary.ThemeDictionaries>
-				</ResourceDictionary>
-			</FlexPanel.Resources>
-			<ScrollViewer>
-				<StackPanel Name="ModList" Margin="12" Spacing="8">
-				</StackPanel>
-			</ScrollViewer>
-			<Button
-				Background="Transparent"
-				BorderThickness="0"
-				CornerRadius="8"
-				Height="44"
-				Padding="0"
-				HorizontalContentAlignment="Center"
-				VerticalContentAlignment="Center"
-				Click="AddMod_Click">
-				<StackPanel Orientation="Horizontal" Spacing="8"
-							VerticalAlignment="Center">
-					<Viewbox Width="18" Height="18"
-							 VerticalAlignment="Center">
-						<materialIcons:MaterialIcon Kind="Plus" Foreground="{DynamicResource ThemeForegroundLowBrush}" />
-					</Viewbox>
+	<Panel>
+		<Grid ColumnDefinitions="240, *">
+			<FlexPanel Direction="Column" Grid.Row="0" Grid.Column="0" Background="{DynamicResource ModSidebarBackgroundBrush}" >
+				<FlexPanel.Resources>
+					<ResourceDictionary>
+						<ResourceDictionary.ThemeDictionaries>
+							<ResourceDictionary x:Key="Light">
+								<SolidColorBrush x:Key="ModSidebarBackgroundBrush" Color="#EBEBEB" />
+							</ResourceDictionary>
+							<ResourceDictionary x:Key="Dark">
+								<SolidColorBrush x:Key="ModSidebarBackgroundBrush" Color="#1F000000" />
+							</ResourceDictionary>
+						</ResourceDictionary.ThemeDictionaries>
+					</ResourceDictionary>
+				</FlexPanel.Resources>
+				<ScrollViewer>
+					<StackPanel Name="ModList" Margin="12" Spacing="8">
+					</StackPanel>
+				</ScrollViewer>
+				<Button
+					Background="Transparent"
+					BorderThickness="0"
+					CornerRadius="8"
+					Height="44"
+					Padding="0"
+					HorizontalContentAlignment="Center"
+					VerticalContentAlignment="Center"
+					Click="AddMod_Click">
+					<StackPanel Orientation="Horizontal" Spacing="8"
+								VerticalAlignment="Center">
+						<Viewbox Width="18" Height="18"
+								 VerticalAlignment="Center">
+							<materialIcons:MaterialIcon Kind="Plus" Foreground="{DynamicResource ThemeForegroundLowBrush}" />
+						</Viewbox>
 
-					<TextBlock
-						Text="Add game config"
-						FontSize="14"
-						Foreground="{DynamicResource ThemeForegroundLowBrush}"
-						VerticalAlignment="Center"
-						/>
-				</StackPanel>
-			</Button>
-			<StackPanel VerticalAlignment="Bottom" HorizontalAlignment="Center" Orientation="Horizontal" Margin="0,0,0,16">
-				<materialIcons:MaterialIcon Kind="WbSunny" Width="16" Height="16" />
-				<ToggleSwitch Name="ThemeChange" Click="ThemeChange_Click"/>
-				<materialIcons:MaterialIcon Kind="MoonAndStars" Width="16" Height="16" />
-			</StackPanel>
-
-		</FlexPanel>
-		<StackPanel Grid.Row="0" Grid.Column="1">
-			<sukiUi:BusyArea BusyText="Loading..." Name="TitleBusy">
-				<Grid Margin="0,0,0,0" Height="188" ClipToBounds="True">
-					<Image Name="GameBackdrop"
-						   Stretch="UniformToFill"
-						   RenderOptions.BitmapInterpolationMode="HighQuality"/>
-					<Border>
-						<Border.Background>
-							<LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,0%">
-								<GradientStop Color="#DD101827" Offset="0.0"/>
-								<GradientStop Color="#99101827" Offset="0.45"/>
-								<GradientStop Color="#22101827" Offset="1.0"/>
-							</LinearGradientBrush>
-						</Border.Background>
-					</Border>
-					<FlexPanel AlignItems="Center"
-							   JustifyContent="FlexStart"
-							   ColumnSpacing="24"
-							   Margin="24,0">
-
-						<StackPanel Orientation="Horizontal"
-									Spacing="24"
-									VerticalAlignment="Center">
-
-							<Image Width="132"
-								   Height="132"
-								   Name="GameImage"
-								   Stretch="Uniform"
-								   RenderOptions.BitmapInterpolationMode="HighQuality"/>
-
-							<Label Name="GameTitle"
-								   VerticalAlignment="Center"
-								   FontSize="36"
-								   FontWeight="DemiBold"
-								   Foreground="White"/>
-						</StackPanel>
-					</FlexPanel>
-					<Button Name="OpenFolderBtn" Width="147" Height="42" HorizontalAlignment="Right" Margin="0,0,24,0" HorizontalContentAlignment="Center" Classes="Discrete" Click="OpenGame_Click" >
-						<StackPanel Orientation="Horizontal">
-							<materialIcons:MaterialIcon Kind="Folder" Width="22" Height="22" />
-							<Label Margin="5,0,0,0" FontWeight="Bold" FontSize="14">Open Folder</Label>
-						</StackPanel>
-					</Button>
-				</Grid>
-			</sukiUi:BusyArea>
-			<TabControl Margin="16,10,16,0">
-				<TabItem MaxWidth="600" >
-					<TabItem.Header>
-						<StackPanel Orientation="Horizontal" Spacing="8">
-							<materialIcons:MaterialIcon Kind="Info" Width="22" Height="22" />
-							<TextBlock Text="Overview" VerticalAlignment="Center" />
-						</StackPanel>
-					</TabItem.Header>
-					<Grid Margin="0,16,0,0" ColumnDefinitions="*,*" ColumnSpacing="20" VerticalAlignment="Stretch" MaxHeight="432">
-						<sukiUi:GlassCard Grid.Column="0" Height="416" IsAnimated="False">
-							<sukiUi:GroupBox>
-								<sukiUi:GroupBox.Header>
-									<StackPanel Orientation="Horizontal" Spacing="8">
-										<materialIcons:MaterialIcon Kind="NewspaperVariant" Width="22" Height="22" />
-										<TextBlock Text="News" FontWeight="Bold" />
-									</StackPanel>
-								</sukiUi:GroupBox.Header>
-								<ScrollViewer>
-									<sukiUi:BusyArea BusyText="Loading..." Name="NewsBusy">
-										<TextBlock Name="NewsBlock" TextWrapping="Wrap">
-							
-										</TextBlock>
-									</sukiUi:BusyArea>
-								</ScrollViewer>
-							</sukiUi:GroupBox>
-						</sukiUi:GlassCard>
-						<sukiUi:GlassCard Grid.Column="1" IsAnimated="False">
-						<ScrollViewer Height="360">
-							<sukiUi:GroupBox>
-								<sukiUi:GroupBox.Header>
-									<StackPanel Orientation="Horizontal" Spacing="8">
-										<materialIcons:MaterialIcon Kind="Update" Width="22" Height="22" />
-										<TextBlock Text="Game Updates" FontWeight="Bold" />
-									</StackPanel>
-								</sukiUi:GroupBox.Header>
-								<sukiUi:BusyArea BusyText="Loading..." Name="UpdatesBusy">
-								<TextBlock Name="UpdatesBlock" TextWrapping="Wrap">
-						
-								</TextBlock>
-								</sukiUi:BusyArea>
-							</sukiUi:GroupBox>
-						</ScrollViewer>
-						</sukiUi:GlassCard>
-					</Grid>
-				</TabItem>
-				<TabItem MaxWidth="600">
-					<TabItem.Header>
-						<StackPanel Orientation="Horizontal" Spacing="8">
-							<materialIcons:MaterialIcon Kind="Terminal" Width="22" Height="22" />
-							<TextBlock Text="Console" VerticalAlignment="Center" />
-						</StackPanel>
-					</TabItem.Header>
-					<sukiUi:GlassCard  Margin="0,16,0,0" Height="416" IsAnimated="False">
-						<Grid>
-							<ScrollViewer Name="ConsoleScroll" HorizontalScrollBarVisibility="Auto" >
-								<SelectableTextBlock Name="ConsoleBlock">
-						
-								</SelectableTextBlock>
-							</ScrollViewer>
-							<Button HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,4,16,0" Click="CopyConsole_Click" Classes="Discrete">
-								Copy
-							</Button>
-						</Grid>
-					</sukiUi:GlassCard>
-				</TabItem>
-				<TabItem>
-					<TabItem.Header>
-						<StackPanel Orientation="Horizontal" Spacing="8">
-							<materialIcons:MaterialIcon Kind="Settings" Width="22" Height="22" />
-							<TextBlock Text="Settings" VerticalAlignment="Center" />
-						</StackPanel>
-					</TabItem.Header>
-					<sukiUi:GlassCard Margin="0,16,0,0" Height="416" IsAnimated="False">
-						<sukiUi:BusyArea BusyText="Loading..." Name="SettingsBusy">
-							<Grid ColumnDefinitions="*,100" RowDefinitions="40, 40, 40, 40, 40, 40">
-								<Label Name="GameLocation" Grid.Column="0" Grid.Row="0" VerticalContentAlignment="Center">Game Location:</Label>
-								<Label Grid.Column="0" Grid.Row="1" VerticalContentAlignment="Center">Open Game Files:</Label>
-								<Label Grid.Column="0" Grid.Row="2" VerticalContentAlignment="Center">Run Full Update:</Label>
-								<Label Grid.Column="0" Grid.Row="3" VerticalContentAlignment="Center">Import Preferences:</Label>
-								<Label Grid.Column="0" Grid.Row="4" VerticalContentAlignment="Center">Uninstall Game:</Label>
-								<Label Grid.Column="0" Grid.Row="5" VerticalContentAlignment="Center">Remove Configuration:</Label>
-								<Button Name="GameLocationChange" Grid.Column="1" Grid.Row="0" Width="100" Height="35" HorizontalContentAlignment="Center" Classes="Outlined Rounded" FontSize="13" Click="ChangeGameLocation_Click">Change</Button>
-								<Button Name="OpenGameFiles" Grid.Column="1" Grid.Row="1" Width="100" Height="35" HorizontalContentAlignment="Center" Classes="Outlined Rounded" FontSize="13" Click="OpenGame_Click">Open</Button>
-								<Button Name="RunFullUpdate" Grid.Column="1" Grid.Row="2" Width="100" Height="35" HorizontalContentAlignment="Center" Classes="Outlined Rounded" FontSize="13" Click="FullUpdate_Click">Update</Button>
-								<Button Name="ImportPrefs" Grid.Column="1" Grid.Row="3" Width="100" Height="35" HorizontalContentAlignment="Center" Classes="Outlined Rounded" FontSize="13" Click="Import_Click">Import</Button>
-								<Button Name="UninstallGame" Grid.Column="1" Grid.Row="4" Width="100" Height="35" HorizontalContentAlignment="Center" Classes="Outlined Rounded" FontSize="13" Click="UninstallGame_Click">Uninstall</Button>
-								<Button Name="RemoveConfiguration" Grid.Column="1" Grid.Row="45" Width="100" Height="35" HorizontalContentAlignment="Center" Classes="Outlined Rounded" FontSize="13" Click="RemoveConfiguration_Click">Remove</Button>
-							</Grid>
-						</sukiUi:BusyArea>
-					</sukiUi:GlassCard>
-				</TabItem>
-			</TabControl>
-
-			<StackPanel Margin="0,22,0,22">
-				<Button Name="PlayButton" Width="177" Height="52" HorizontalAlignment="Center" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" Classes="Flat" Click="Play_Click" >
-					<StackPanel Orientation="Horizontal">
-						<materialIcons:MaterialIcon Kind="PlayCircleOutline" Name="PlayButtonIcon" Height="24"/>
-						<TextBlock Margin="5,0,0,0" VerticalAlignment="Center" FontWeight="Bold" Name="PlayButtonText" FontSize="18">Play</TextBlock>
+						<TextBlock
+							Text="Add game config"
+							FontSize="14"
+							Foreground="{DynamicResource ThemeForegroundLowBrush}"
+							VerticalAlignment="Center"
+							/>
 					</StackPanel>
 				</Button>
-				<ProgressBar Margin="40,20,40,20" HorizontalAlignment="Stretch" Name="DownloadProgress">
-					<ProgressBar.RenderTransform>
-						<ScaleTransform ScaleY="2" />
-					</ProgressBar.RenderTransform>
-				</ProgressBar>
-				<ProgressBar Margin="40,0,40,20" HorizontalAlignment="Stretch" Name="UpdateProgress" />
-			</StackPanel>
-		</StackPanel>
-	</Grid>
+				<StackPanel VerticalAlignment="Bottom" HorizontalAlignment="Center" Orientation="Horizontal" Margin="0,0,0,16">
+					<materialIcons:MaterialIcon Kind="WbSunny" Width="16" Height="16" />
+					<ToggleSwitch Name="ThemeChange" Click="ThemeChange_Click"/>
+					<materialIcons:MaterialIcon Kind="MoonAndStars" Width="16" Height="16" />
+				</StackPanel>
+
+			</FlexPanel>
+			<Grid Grid.Row="0" Grid.Column="1" RowDefinitions="Auto,*,Auto">
+				<sukiUi:BusyArea Grid.Row="0" BusyText="Loading..." Name="TitleBusy">
+					<Grid Margin="0,0,0,0" Height="188" ClipToBounds="True">
+						<Image Name="GameBackdrop"
+							   Stretch="UniformToFill"
+							   RenderOptions.BitmapInterpolationMode="HighQuality"/>
+						<Border>
+							<Border.Background>
+								<LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,0%">
+									<GradientStop Color="#DD101827" Offset="0.0"/>
+									<GradientStop Color="#99101827" Offset="0.45"/>
+									<GradientStop Color="#22101827" Offset="1.0"/>
+								</LinearGradientBrush>
+							</Border.Background>
+						</Border>
+						<FlexPanel AlignItems="Center"
+								   JustifyContent="FlexStart"
+								   ColumnSpacing="24"
+								   Margin="24,0">
+
+							<StackPanel Orientation="Horizontal"
+										Spacing="24"
+										VerticalAlignment="Center">
+
+								<Image Width="132"
+									   Height="132"
+									   Name="GameImage"
+									   Stretch="Uniform"
+									   RenderOptions.BitmapInterpolationMode="HighQuality"/>
+
+								<Label Name="GameTitle"
+									   VerticalAlignment="Center"
+									   FontSize="36"
+									   FontWeight="DemiBold"
+									   Foreground="White"/>
+							</StackPanel>
+						</FlexPanel>
+						<Button Name="OpenFolderBtn" Width="147" Height="42" HorizontalAlignment="Right" Margin="0,0,24,0" HorizontalContentAlignment="Center" Classes="Discrete" Click="OpenGame_Click" >
+							<StackPanel Orientation="Horizontal">
+								<materialIcons:MaterialIcon Kind="Folder" Width="22" Height="22" />
+								<Label Margin="5,0,0,0" FontWeight="Bold" FontSize="14">Open Folder</Label>
+							</StackPanel>
+						</Button>
+					</Grid>
+				</sukiUi:BusyArea>
+				<TabControl Grid.Row="1" Margin="16,10,16,0" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch">
+					<TabItem MaxWidth="600" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch">
+						<TabItem.Header>
+							<StackPanel Orientation="Horizontal" Spacing="8">
+								<materialIcons:MaterialIcon Kind="Info" Width="22" Height="22" />
+								<TextBlock Text="Overview" VerticalAlignment="Center" />
+							</StackPanel>
+						</TabItem.Header>
+						<Grid Margin="0,16,0,0" ColumnDefinitions="*,*" RowDefinitions="*" ColumnSpacing="20" HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
+							<sukiUi:GlassCard Grid.Column="0" IsAnimated="False" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch">
+								<sukiUi:GroupBox HorizontalAlignment="Stretch" VerticalAlignment="Stretch" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch">
+									<sukiUi:GroupBox.Header>
+										<StackPanel Orientation="Horizontal" Spacing="8">
+											<materialIcons:MaterialIcon Kind="NewspaperVariant" Width="22" Height="22" />
+											<TextBlock Text="News" FontWeight="Bold" />
+										</StackPanel>
+									</sukiUi:GroupBox.Header>
+									<ScrollViewer HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
+										<sukiUi:BusyArea BusyText="Loading..." Name="NewsBusy" HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
+											<TextBlock Name="NewsBlock" TextWrapping="Wrap">
+							
+											</TextBlock>
+										</sukiUi:BusyArea>
+									</ScrollViewer>
+								</sukiUi:GroupBox>
+							</sukiUi:GlassCard>
+							<sukiUi:GlassCard Grid.Column="1" IsAnimated="False" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch">
+								<sukiUi:GroupBox HorizontalAlignment="Stretch" VerticalAlignment="Stretch" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch">
+									<sukiUi:GroupBox.Header>
+										<StackPanel Orientation="Horizontal" Spacing="8">
+											<materialIcons:MaterialIcon Kind="Update" Width="22" Height="22" />
+											<TextBlock Text="Game Updates" FontWeight="Bold" />
+										</StackPanel>
+									</sukiUi:GroupBox.Header>
+									<ScrollViewer HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
+										<sukiUi:BusyArea BusyText="Loading..." Name="UpdatesBusy" HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
+											<TextBlock Name="UpdatesBlock" TextWrapping="Wrap">
+						
+											</TextBlock>
+										</sukiUi:BusyArea>
+									</ScrollViewer>
+								</sukiUi:GroupBox>
+							</sukiUi:GlassCard>
+						</Grid>
+					</TabItem>
+					<TabItem MaxWidth="600" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch">
+						<TabItem.Header>
+							<StackPanel Orientation="Horizontal" Spacing="8">
+								<materialIcons:MaterialIcon Kind="Terminal" Width="22" Height="22" />
+								<TextBlock Text="Console" VerticalAlignment="Center" />
+							</StackPanel>
+						</TabItem.Header>
+						<sukiUi:GlassCard Margin="0,16,0,0" IsAnimated="False" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch">
+							<Grid HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
+								<ScrollViewer Name="ConsoleScroll" HorizontalScrollBarVisibility="Auto" >
+									<SelectableTextBlock Name="ConsoleBlock">
+						
+									</SelectableTextBlock>
+								</ScrollViewer>
+								<Button HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,4,16,0" Click="CopyConsole_Click" Classes="Discrete">
+									Copy
+								</Button>
+							</Grid>
+						</sukiUi:GlassCard>
+					</TabItem>
+					<TabItem HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch">
+						<TabItem.Header>
+							<StackPanel Orientation="Horizontal" Spacing="8">
+								<materialIcons:MaterialIcon Kind="Settings" Width="22" Height="22" />
+								<TextBlock Text="Settings" VerticalAlignment="Center" />
+							</StackPanel>
+						</TabItem.Header>
+						<sukiUi:GlassCard Margin="0,16,0,0" IsAnimated="False" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch">
+							<sukiUi:BusyArea BusyText="Loading..." Name="SettingsBusy" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch">
+								<Grid ColumnDefinitions="*,100" RowDefinitions="40, 40, 40, 40, 40, 40">
+									<Label Name="GameLocation" Grid.Column="0" Grid.Row="0" VerticalContentAlignment="Center">Game Location:</Label>
+									<Label Grid.Column="0" Grid.Row="1" VerticalContentAlignment="Center">Open Game Files:</Label>
+									<Label Grid.Column="0" Grid.Row="2" VerticalContentAlignment="Center">Run Full Update:</Label>
+									<Label Grid.Column="0" Grid.Row="3" VerticalContentAlignment="Center">Import Preferences:</Label>
+									<Label Grid.Column="0" Grid.Row="4" VerticalContentAlignment="Center">Uninstall Game:</Label>
+									<Label Grid.Column="0" Grid.Row="5" VerticalContentAlignment="Center">Remove Configuration:</Label>
+									<Button Name="GameLocationChange" Grid.Column="1" Grid.Row="0" Width="100" Height="35" HorizontalContentAlignment="Center" Classes="Outlined Rounded" FontSize="13" Click="ChangeGameLocation_Click">Change</Button>
+									<Button Name="OpenGameFiles" Grid.Column="1" Grid.Row="1" Width="100" Height="35" HorizontalContentAlignment="Center" Classes="Outlined Rounded" FontSize="13" Click="OpenGame_Click">Open</Button>
+									<Button Name="RunFullUpdate" Grid.Column="1" Grid.Row="2" Width="100" Height="35" HorizontalContentAlignment="Center" Classes="Outlined Rounded" FontSize="13" Click="FullUpdate_Click">Update</Button>
+									<Button Name="ImportPrefs" Grid.Column="1" Grid.Row="3" Width="100" Height="35" HorizontalContentAlignment="Center" Classes="Outlined Rounded" FontSize="13" Click="Import_Click">Import</Button>
+									<Button Name="UninstallGame" Grid.Column="1" Grid.Row="4" Width="100" Height="35" HorizontalContentAlignment="Center" Classes="Outlined Rounded" FontSize="13" Click="UninstallGame_Click">Uninstall</Button>
+									<Button Name="RemoveConfiguration" Grid.Column="1" Grid.Row="45" Width="100" Height="35" HorizontalContentAlignment="Center" Classes="Outlined Rounded" FontSize="13" Click="RemoveConfiguration_Click">Remove</Button>
+								</Grid>
+							</sukiUi:BusyArea>
+						</sukiUi:GlassCard>
+					</TabItem>
+				</TabControl>
+
+				<StackPanel Grid.Row="2" Margin="0,22,0,22">
+					<Button Name="PlayButton" Width="177" Height="52" HorizontalAlignment="Center" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" Classes="Flat" Click="Play_Click" >
+						<StackPanel Orientation="Horizontal">
+							<materialIcons:MaterialIcon Kind="PlayCircleOutline" Name="PlayButtonIcon" Height="24"/>
+							<TextBlock Margin="5,0,0,0" VerticalAlignment="Center" FontWeight="Bold" Name="PlayButtonText" FontSize="18">Play</TextBlock>
+						</StackPanel>
+					</Button>
+					<ProgressBar Margin="40,20,40,20" HorizontalAlignment="Stretch" Name="DownloadProgress">
+						<ProgressBar.RenderTransform>
+							<ScaleTransform ScaleY="2" />
+						</ProgressBar.RenderTransform>
+					</ProgressBar>
+					<ProgressBar Margin="40,0,40,20" HorizontalAlignment="Stretch" Name="UpdateProgress" />
+				</StackPanel>
+			</Grid>
+		</Grid>
+		<Border Height="6" VerticalAlignment="Top" Background="Transparent" Cursor="SizeNorthSouth" Tag="North" PointerPressed="ResizeGrip_PointerPressed" />
+		<Border Height="6" VerticalAlignment="Bottom" Background="Transparent" Cursor="SizeNorthSouth" Tag="South" PointerPressed="ResizeGrip_PointerPressed" />
+		<Border Width="6" HorizontalAlignment="Left" Background="Transparent" Cursor="SizeWestEast" Tag="West" PointerPressed="ResizeGrip_PointerPressed" />
+		<Border Width="6" HorizontalAlignment="Right" Background="Transparent" Cursor="SizeWestEast" Tag="East" PointerPressed="ResizeGrip_PointerPressed" />
+		<Border Width="12" Height="12" HorizontalAlignment="Left" VerticalAlignment="Top" Background="Transparent" Cursor="TopLeftCorner" Tag="NorthWest" PointerPressed="ResizeGrip_PointerPressed" />
+		<Border Width="12" Height="12" HorizontalAlignment="Right" VerticalAlignment="Top" Background="Transparent" Cursor="TopRightCorner" Tag="NorthEast" PointerPressed="ResizeGrip_PointerPressed" />
+		<Border Width="12" Height="12" HorizontalAlignment="Left" VerticalAlignment="Bottom" Background="Transparent" Cursor="BottomLeftCorner" Tag="SouthWest" PointerPressed="ResizeGrip_PointerPressed" />
+		<Border Width="12" Height="12" HorizontalAlignment="Right" VerticalAlignment="Bottom" Background="Transparent" Cursor="BottomRightCorner" Tag="SouthEast" PointerPressed="ResizeGrip_PointerPressed" />
+	</Panel>
 </sukiUi:SukiWindow>
