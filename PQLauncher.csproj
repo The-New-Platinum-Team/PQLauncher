@@ -13,6 +13,13 @@
 	<Company>marbleblast.com</Company>
 	<Authors>marbleblast.com</Authors>
 	<Title>Marble Blast Launcher</Title>
+	<PublishReadyToRun>false</PublishReadyToRun>
+	<TrimMode>partial</TrimMode>
+	<EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
+	<DebugType>none</DebugType>
+	<DebugSymbols>false</DebugSymbols>
+	<GenerateDocumentationFile>false</GenerateDocumentationFile>
+	<InvariantGlobalization>true</InvariantGlobalization>
   </PropertyGroup>
   <ItemGroup>
     <Content Include="PQ_Icon.ico" />
