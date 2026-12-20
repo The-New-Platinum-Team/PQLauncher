@@ -215,17 +215,5 @@ namespace PQLauncher.JsonTemplates
             ModPackage package = new ModPackage(name, address);
             modPackages.Add(name, package);
         }
-
-        async public Task<bool> InstallMod(string installPath)
-        {
-            //Need install info before we can go installing
-            if (!await DownloadConfig())
-            {
-                return false;
-            }
-
-            Installer installer = new Installer(this, installPath);
-            return await installer.Install();
-        }
     }
 }
