@@ -39,6 +39,12 @@ namespace PQLauncher
         {
             InitializeComponent();
 
+            if (RuntimeInformation.IsOSPlatform(OSPlatform.OSX))
+            {
+                WindowDecorations = WindowDecorations.BorderOnly;
+                ResizeGrips.IsVisible = false;
+            }
+
             NewsBusy.IsBusy = true;
             UpdatesBusy.IsBusy = true;
             SettingsBusy.IsBusy = true;
@@ -705,9 +711,7 @@ namespace PQLauncher
 
         private void ResizeGrip_PointerPressed(object? sender, PointerPressedEventArgs e)
         {
-            if (sender is Control control && control.Tag is string edgeName
-                && Enum.TryParse<WindowEdge>(edgeName, out var edge)
-                && e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
+            if (sender is Control control && control.Tag is string edgeName && Enum.TryParse<WindowEdge>(edgeName, out var edge) && e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
             {
                 BeginResizeDrag(edge, e);
                 e.Handled = true;
