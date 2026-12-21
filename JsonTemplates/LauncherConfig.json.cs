@@ -93,6 +93,7 @@ namespace PQLauncher.JsonTemplates
                 // Save config to disk
                 if (name == null)
                     cachePath = Path.Join(Platform.ConfigurationPath, "mod", config.name, "config");
+                Directory.CreateDirectory(Path.GetDirectoryName(cachePath));
                 File.WriteAllText(cachePath, json);
 
                 return config;
